@@ -4,59 +4,52 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#0F0D0B">
-  <title>CORRIDA — Écoute en avant-première · VRTG</title>
-  <meta name="description" content="Fatigué des mêmes flows ? Monte le son. Écoute CORRIDA de VRTG en avant-première. Gratuit, sans compte.">
+  <title>CORRIDA — VRTG · Écouter le single</title>
+  <meta name="description" content="Un son à part. À toi de juger. Découvre 40 secondes de CORRIDA, le single de VRTG entre rap, métal et textures industrielles, puis écoute-le sur ta plateforme.">
   <link rel="canonical" href="https://www.vrtgmusic.ca/corrida">
   <meta property="og:type" content="music.song">
   <meta property="og:title" content="CORRIDA — VRTG">
-  <meta property="og:description" content="Fatigué des mêmes flows ? Monte le son.">
+  <meta property="og:description" content="Un son à part. À toi de juger. Disponible maintenant.">
   <meta property="og:url" content="https://www.vrtgmusic.ca/corrida">
   <meta property="og:image" content="https://www.vrtgmusic.ca/corrida/pochette-960.webp">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="/favicon.svg">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/corrida/page.css">
-  <script type="module" src="/corrida/page.mjs"></script>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@800;900&family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="/corrida/page.css?v=2">
+  <script type="module" src="/corrida/page.mjs?v=2"></script>
 </head>
 <body>
+  <a class="skip" href="#title">Aller au morceau</a>
   <div class="shell">
-    <header><span class="brand">VRTG</span><span class="genre">RAP ALTERNATIF</span></header>
-    <main aria-labelledby="title">
-      <p class="eyebrow">EN AVANT-PREMIÈRE</p>
-      <h1 id="title">Fatigué des<br>mêmes flows ?</h1>
-      <p class="subtitle">Monte le son.</p>
-      <section class="record" aria-label="Le morceau">
-        <img src="/corrida/pochette-480.webp" width="96" height="96" alt="Pochette de CORRIDA" fetchpriority="high">
-        <div><h2>CORRIDA</h2><p>VRTG · 2 min 41</p></div>
-      </section>
-      <section class="listening" aria-label="Écouter CORRIDA">
-        <div class="controls" id="controls" hidden>
-          <button id="play" type="button" aria-label="Écouter CORRIDA"><span class="play-icon" aria-hidden="true"></span><span class="play-label">Écouter CORRIDA</span></button>
-          <div class="timeline" hidden>
-            <label class="sr-only" for="progress">Position dans CORRIDA</label>
-            <input id="progress" type="range" min="0" max="161" step="0.1" value="0" disabled>
-            <div class="times"><span id="elapsed">0:00</span><span id="duration">2:41</span></div>
+    <header><a class="brand" href="/" aria-label="VRTG, accueil">VRTG</a><span class="genre">RAP ALTERNATIF</span></header>
+    <main>
+      <section class="hero" aria-labelledby="title">
+        <div class="intro"><p class="eyebrow">SINGLE · DISPONIBLE MAINTENANT</p><h1 id="title">CORRIDA</h1><p class="subtitle">Un son à part.<br class="desktop-break"> À toi de juger.</p></div>
+        <div class="music">
+          <div class="record"><img src="/corrida/pochette-480.webp" srcset="/corrida/pochette-480.webp 480w, /corrida/pochette-960.webp 960w" sizes="(min-width:800px) 360px, 112px" width="480" height="480" alt="Pochette officielle de CORRIDA : collage sombre déchiré" fetchpriority="high"><div class="record-info"><h2>CORRIDA</h2><p>VRTG</p><p>Extrait · 0:40</p></div></div>
+          <div class="listening" aria-label="Écouter un extrait de CORRIDA">
+            <div id="controls" hidden><button id="play" type="button"><span class="play-icon" aria-hidden="true"></span><span id="play-label">Écouter un extrait</span></button><div class="timeline"><label class="sr-only" for="progress">Position dans l’extrait</label><input id="progress" type="range" min="0" max="40" step="0.1" value="0" disabled><div class="times"><span id="elapsed">0:00</span><span>0:40</span></div></div></div>
+            <audio id="audio" controls preload="none" playsinline src="/corrida/preview-40s.mp3" aria-label="Extrait de CORRIDA, 40 secondes"></audio>
+            <p class="help">40 secondes pour entrer dans l’arène.</p><p id="status" role="status" aria-live="polite"></p>
           </div>
+          <nav class="streaming" aria-label="Écouter CORRIDA sur les plateformes"><p id="streaming-prompt" aria-live="polite">Le morceau intégral, sur ta plateforme.</p><div class="platforms">
+            <a href="https://open.spotify.com/track/5kDvLDSBbMkZurIQkcBvCD" data-platform="spotify" target="_blank" rel="noopener"><img src="/corrida/logos/spotify.svg" alt="" width="22" height="22">Spotify<span class="sr-only"> — CORRIDA, nouvel onglet</span></a>
+            <a href="https://music.apple.com/ca/album/corrida/6834239070?i=6834239071" data-platform="apple_music" target="_blank" rel="noopener"><img src="/corrida/logos/applemusic.svg" alt="" width="22" height="22">Apple Music<span class="sr-only"> — CORRIDA, nouvel onglet</span></a>
+            <a href="https://www.deezer.com/track/4411540021" data-platform="deezer" target="_blank" rel="noopener"><img src="/corrida/logos/deezer.svg" alt="" width="22" height="22">Deezer<span class="sr-only"> — CORRIDA, nouvel onglet</span></a>
+            <a href="https://music.youtube.com/watch?v=7NJJBU9yz5g" data-platform="youtube_music" target="_blank" rel="noopener"><img src="/corrida/logos/youtubemusic.svg" alt="" width="22" height="22">YouTube Music<span class="sr-only"> — CORRIDA, nouvel onglet</span></a>
+          </div></nav>
         </div>
-        <audio id="audio" controls preload="metadata" playsinline src="/corrida/Corrida_final.mp3" aria-label="CORRIDA, morceau intégral"></audio>
-        <p class="help" id="help">Gratuit · Sans compte · Le son démarre tout de suite</p>
-        <p class="help" id="listening-help" hidden><span id="listening-context">Tu écoutes CORRIDA</span> · <button id="restart" type="button">Reprendre depuis le début</button></p>
-        <p id="status" role="status" aria-live="polite"></p>
       </section>
+      <aside id="consent" aria-label="Préférences de confidentialité" hidden>
+        <p><strong>Ton écoute. Ton choix.</strong> Avec ton accord : mesure d’audience et publicité. L’écoute reste libre.</p>
+        <div class="choices"><button type="button" id="reject">Tout refuser</button><button type="button" id="accept">Tout accepter</button><button type="button" id="customize" aria-expanded="false" aria-controls="preferences">Personnaliser</button></div>
+        <div id="preferences" hidden><label><input type="checkbox" id="analytics-choice"> Mesure d’audience (Google Analytics)</label><label><input type="checkbox" id="ads-choice"> Mesure publicitaire (Meta)</label><p>Aucun suivi n’est activé sans ton accord. Le choix est conservé 6 mois pour cette page. Tu peux le retirer à tout moment depuis « Cookies ».</p><button type="button" id="save-consent">Enregistrer mes choix</button> <a href="#privacy">En savoir plus</a></div>
+      </aside>
+      <section class="story" aria-labelledby="story-title"><p class="eyebrow">LE MORCEAU</p><h2 id="story-title">La corrida<br>est intérieure.</h2><div><p>La colère qu’on contient.<br>La violence qu’on retient.<br>La bête qu’on tente de maîtriser.</p><p>CORRIDA donne une voix à ce combat intérieur. Le rap se heurte au métal, aux saturations et aux textures industrielles.</p></div></section>
+      <section class="artist" id="artist" aria-labelledby="artist-title"><img src="/corrida/portrait.jpg" alt="Portrait de VRTG" width="640" height="640" loading="lazy"><div><p class="eyebrow">L’ARTISTE</p><h2 id="artist-title">Derrière VRTG</h2><p>VRTG (Vertige) explore les tensions humaines à travers un rap alternatif francophone, nourri par le métal et les textures industrielles.</p><p class="signature">Ce qui gronde à l’intérieur<br>finit par trouver une voix.</p></div></section>
     </main>
-    <footer>
-      <p>Sortie le <time datetime="2026-11-26">26 novembre</time></p><p>Spotify, Apple Music, Deezer et plus</p>
-      <details id="meta-consent" hidden>
-        <summary>Préférences de suivi publicitaire</summary>
-        <p>Si tu acceptes, Meta reçoit des données sur ta visite et ton écoute pour mesurer l’efficacité des publicités de VRTG. Tu peux écouter sans accepter et changer ton choix ici à tout moment. <a href="https://www.facebook.com/privacy/policy/" rel="noreferrer">Confidentialité de Meta</a></p>
-        <div class="meta-choices">
-          <button type="button" data-meta-choice="no">Refuser</button>
-          <button type="button" data-meta-choice="yes">Accepter</button>
-        </div>
-      </details>
-    </footer>
+    <footer><span>VRTG © 2026</span><a href="#privacy">Confidentialité</a><button id="cookies" type="button" hidden>Cookies</button></footer>
+    <details id="privacy"><summary>Confidentialité de cette page</summary><p>Le lecteur et les liens musicaux fonctionnent sans cookies de mesure. Ton choix est enregistré uniquement dans ce navigateur pendant 180 jours.</p><p>Avec ton accord pour la mesure d’audience, Google Analytics reçoit la page visitée, les paramètres de campagne et les interactions d’écoute et de navigation. Avec ton accord publicitaire, Meta reçoit la visite et ces interactions pour mesurer les publicités VRTG. Aucun événement antérieur à ton accord n’est envoyé rétroactivement. Un clic vers une plateforme ne prouve pas une écoute sur celle-ci.</p><p>Le bouton « Cookies » permet de modifier ou retirer ces accords, sans interrompre l’écoute. Les plateformes musicales appliquent leurs propres règles lorsque tu les visites. Les polices sont servies par Google Fonts, indépendamment de la mesure d’audience.</p><p><a href="https://policies.google.com/privacy">Confidentialité Google</a> · <a href="https://www.facebook.com/privacy/policy/">Confidentialité Meta</a></p></details>
   </div>
 </body>
 </html>
