@@ -1,5 +1,5 @@
 // CORRIDA-only settings: config.mjs is also used by /preview-corrida; leave it intact.
-export const settings = { adStartSeconds: 55, ga4Id: 'G-J7VT42778D', metaPixelId: '' };
+export const settings = { adStartSeconds: 55, ga4Id: 'G-J7VT42778D', metaPixelId: '1316138754003544' };
 
 const audio = document.querySelector('#audio');
 const play = document.querySelector('#play');
@@ -32,16 +32,51 @@ if (production) {
   google.async = true;
   google.src = 'https://www.googletagmanager.com/gtag/js?id=' + settings.ga4Id;
   document.head.append(google);
-  if (settings.metaPixelId) {
+}
+
+let metaAllowed = false;
+let metaInitialized = false;
+const metaConsent = document.querySelector('#meta-consent');
+if (production && /^\/corrida\/?$/.test(location.pathname) && settings.metaPixelId && metaConsent) {
+  const consentKey = 'vrtg:corrida:meta-consent:v1';
+  const consentAge = 180 * 24 * 60 * 60 * 1000;
+  let saved;
+  try { saved = JSON.parse(localStorage.getItem(consentKey)); } catch { /* Default to no tracking. */ }
+  let choice = saved?.expires > Date.now() && ['yes', 'no'].includes(saved.choice) ? saved.choice : null;
+  const summary = metaConsent.querySelector('summary');
+
+  function enableMeta() {
+    metaAllowed = true;
     if (!window.fbq) {
       const fbq = window.fbq = function () { fbq.callMethod ? fbq.callMethod.apply(fbq, arguments) : fbq.queue.push(arguments); };
       window._fbq = fbq; fbq.push = fbq; fbq.loaded = true; fbq.version = '2.0'; fbq.queue = [];
       const meta = document.createElement('script'); meta.async = true;
       meta.src = 'https://connect.facebook.net/en_US/fbevents.js'; document.head.append(meta);
     }
-    window.fbq('init', settings.metaPixelId);
-    window.fbq('track', 'PageView');
+    window.fbq('consent', 'grant');
+    if (!metaInitialized) {
+      metaInitialized = true;
+      window.fbq('init', settings.metaPixelId);
+      window.fbq('trackSingle', settings.metaPixelId, 'PageView');
+    }
   }
+
+  function selectConsent(nextChoice) {
+    choice = nextChoice;
+    try { localStorage.setItem(consentKey, JSON.stringify({ choice, expires: Date.now() + consentAge })); } catch { /* Keep the choice in memory for this visit. */ }
+    if (choice === 'yes') enableMeta();
+    else {
+      metaAllowed = false;
+      if (metaInitialized) window.fbq('consent', 'revoke');
+    }
+    metaConsent.open = false;
+    summary.focus();
+  }
+  metaConsent.querySelector('[data-meta-choice="yes"]').addEventListener('click', () => selectConsent('yes'));
+  metaConsent.querySelector('[data-meta-choice="no"]').addEventListener('click', () => selectConsent('no'));
+  metaConsent.open = !choice;
+  metaConsent.hidden = false;
+  if (choice === 'yes') enableMeta();
 }
 function measure(event) {
   if (sent.has(event)) return;
@@ -50,7 +85,7 @@ function measure(event) {
   window.dispatchEvent(new CustomEvent('vrtg:analytics', {detail:{event, ...detail}}));
   if (!production) return;
   window.gtag?.('event', event, {send_to:settings.ga4Id, ...detail});
-  if (settings.metaPixelId) window.fbq?.('trackSingleCustom', settings.metaPixelId, event, detail);
+  if (metaAllowed) window.fbq('trackSingleCustom', settings.metaPixelId, event, detail);
 }
 const time = n => `${Math.floor(n / 60)}:${String(Math.floor(n % 60)).padStart(2,'0')}`;
 function sample() {

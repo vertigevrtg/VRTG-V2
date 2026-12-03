@@ -46,7 +46,17 @@
         <p id="status" role="status" aria-live="polite"></p>
       </section>
     </main>
-    <footer><p>Sortie le <time datetime="2026-11-26">26 novembre</time></p><p>Spotify, Apple Music, Deezer et plus</p></footer>
+    <footer>
+      <p>Sortie le <time datetime="2026-11-26">26 novembre</time></p><p>Spotify, Apple Music, Deezer et plus</p>
+      <details id="meta-consent" hidden>
+        <summary>Préférences de suivi publicitaire</summary>
+        <p>Si tu acceptes, Meta reçoit des données sur ta visite et ton écoute pour mesurer l’efficacité des publicités de VRTG. Tu peux écouter sans accepter et changer ton choix ici à tout moment. <a href="https://www.facebook.com/privacy/policy/" rel="noreferrer">Confidentialité de Meta</a></p>
+        <div class="meta-choices">
+          <button type="button" data-meta-choice="no">Refuser</button>
+          <button type="button" data-meta-choice="yes">Accepter</button>
+        </div>
+      </details>
+    </footer>
   </div>
 </body>
 </html>
