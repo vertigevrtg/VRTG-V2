@@ -1,3 +1,5 @@
+import { streamingDestination } from './streaming-links.mjs';
+
 // CORRIDA V2 only. Do not load GTM alongside this direct adapter: the published
 // GTM container targets another property and uses legacy click-based triggers.
 export const settings = { ga4Id: 'G-J7VT42778D', metaPixelId: '1316138754003544', previewStartSeconds: 90, previewSeconds: 40 };
@@ -169,10 +171,12 @@ const lastClick = new Map();
 for (const link of document.querySelectorAll('[data-platform]')) {
   function click(event) {
     if (event.type === 'auxclick' && event.button !== 1) return;
-    const platform = link.dataset.platform, now=performance.now();
+    const destination = streamingDestination(link);
+    if (!destination) return;
+    const { platform } = destination, now=performance.now();
     if (now-(lastClick.get(platform) ?? -Infinity) < 1000) return;
     lastClick.set(platform,now);sample();
-    measure('streaming_click',{platform,link_url:link.href},false);
+    measure('streaming_click',{platform,link_url:destination.url},false);
     audio.pause(); // The original tab stays open so pending signals can finish.
   }
   link.addEventListener('click',click);link.addEventListener('auxclick',click);
