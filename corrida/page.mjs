@@ -79,6 +79,7 @@ function saveConsent(next) {
   try { localStorage.setItem(consentKey,JSON.stringify({...next,expires:Date.now()+consentAge})); } catch { /* Memory-only choice remains functional. */ }
   applyConsent(next);
   $('#consent').hidden = true;
+  updateConsentSpace();
   $('#cookies').focus({preventScroll:true});
 }
 function openPreferences() {
@@ -86,8 +87,14 @@ function openPreferences() {
   $('#preferences').hidden = false;
   $('#customize').setAttribute('aria-expanded','true');
   $('#analytics-choice').focus({preventScroll:true});
-  $('#consent').scrollIntoView({block:'nearest',behavior:'instant'});
+  updateConsentSpace();
 }
+function updateConsentSpace() {
+  const height = $('#consent').hidden ? 0 : $('#consent').getBoundingClientRect().height;
+  document.documentElement.style.setProperty('--consent-height', `${Math.ceil(height)}px`);
+}
+if ('ResizeObserver' in window) new ResizeObserver(updateConsentSpace).observe($('#consent'));
+window.addEventListener('resize', updateConsentSpace);
 $('#accept').addEventListener('click',()=>saveConsent({analytics:true,ads:true}));
 $('#reject').addEventListener('click',()=>saveConsent({analytics:false,ads:false}));
 $('#save-consent').addEventListener('click',()=>saveConsent({analytics:$('#analytics-choice').checked,ads:$('#ads-choice').checked}));
@@ -98,6 +105,7 @@ let saved;
 try { saved = JSON.parse(localStorage.getItem(consentKey)); } catch { /* All denied. */ }
 if (saved?.expires > Date.now() && typeof saved.analytics === 'boolean' && typeof saved.ads === 'boolean') applyConsent(saved);
 else $('#consent').hidden = false;
+updateConsentSpace();
 // Apply a withdrawal made in another tab; never recover or replay old events.
 window.addEventListener('storage',event=>{
   if (event.key !== consentKey) return;
@@ -107,7 +115,7 @@ window.addEventListener('storage',event=>{
 function measure(event, extra = {}, unique = true) {
   if (unique && sent.has(event)) return;
   if (unique) sent.add(event);
-  const detail = {track:'corrida',page_path:location.pathname,preview_start_seconds:settings.previewStartSeconds,listened_seconds:Math.round(heard*10)/10,...campaign,...extra,event_id:`${sessionId}-${++sequence}`};
+  const detail = {track:'corrida',track_name:'CORRIDA',page_path:location.pathname,preview_start_seconds:settings.previewStartSeconds,listened_seconds:Math.round(heard*10)/10,...campaign,...extra,event_id:`${sessionId}-${++sequence}`};
   // Diagnostic dataLayer records cause no network activity and are never replayed.
   window.dataLayer.push({event,...detail});
   window.dispatchEvent(new CustomEvent('vrtg:analytics',{detail:{event,...detail}}));
@@ -176,7 +184,7 @@ for (const link of document.querySelectorAll('[data-platform]')) {
     const { platform } = destination, now=performance.now();
     if (now-(lastClick.get(platform) ?? -Infinity) < 1000) return;
     lastClick.set(platform,now);sample();
-    measure('streaming_click',{platform,link_url:destination.url},false);
+    measure('streaming_click',{platform,link_url:destination.url,destination_url:destination.url,placement:link.dataset.placement || 'main'},false);
     audio.pause(); // The original tab stays open so pending signals can finish.
   }
   link.addEventListener('click',click);link.addEventListener('auxclick',click);
