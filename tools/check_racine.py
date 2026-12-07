@@ -46,7 +46,7 @@ assert d.canonical=='https://vrtgmusic.ca/racine'
 assert '<html lang="fr">' in html
 assert 'noindex' not in d.meta['robots']
 assert 'GTM-P9FQ5WV2' not in html and 'gtag/js' not in html and 'fbevents.js' not in html
-assert len(d.platform_links)+html.count('class="platform-unavailable"')==4
+assert len([a for a in d.platform_links if a.get('data-placement')=='main'])+html.count('class="platform-unavailable"')==4
 for link in d.platform_links:
  assert urlparse(link['href']).scheme=='https'
  assert urlparse(link['href']).hostname in ['open.spotify.com','music.apple.com','www.deezer.com','music.youtube.com']
@@ -70,7 +70,7 @@ assert {d.canonical for d in docs.values()}==urls
 assert 'Disallow: /racine' not in (public/'robots.txt').read_text()
 passed('Sitemap matches all six canonical pages; robots permits RACINE')
 css=(public/'racine/page.css').read_text()
-for key in ['#0d0d0d','#eae6e1','#782929','#a44a3f','#4a4e41','prefers-reduced-motion','pointer-events:none','min-height:52px','grid-template-columns:1fr 1fr'] :assert key in css,key
+for key in ['#0d0d0d','#eae6e1','#782929','#a44a3f','#4a4e41','prefers-reduced-motion','pointer-events:none','min-height:48px','grid-template-columns:repeat(3,minmax(0,1fr))','#1ED760'] :assert key in css,key
 assert 'fonts.googleapis.com' not in html+css
 for file in (public/'racine/fonts').glob('*.woff2'):assert file.read_bytes()[:4]==b'wOF2'
 assert (public/'racine/hero-mobile.webp').stat().st_size<100000

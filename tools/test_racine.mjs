@@ -20,7 +20,9 @@ function setup(saved=null,production=true,cookiesBlocked=false,options={}){
  const links=[['spotify','https://open.spotify.com/track/AAAAAAAAAAAAAAAAAAAAAA'],['apple_music','https://music.apple.com/ca/album/test/123?i=456'],['deezer','https://www.deezer.com/track/123'],['youtube_music','https://music.youtube.com/watch?v=AAAAAAAAAAA']].map(([platform,href])=>Object.assign(new Element(),{dataset:{platform,placement:'main'},href}));
  const window={dispatchEvent:e=>events.push(e.detail),addEventListener:(n,f)=>listeners[n]=f};
  const sections=['title','origin-title','lyrics-title','discover-title','credits-title'].map(id=>({getAttribute:()=>id}));
- const document={querySelector:get,querySelectorAll:s=>s==='a[data-platform]'?links:s==='main > section'?sections:[],createElement:()=>new Element(),head:{append:e=>{scripts.push(e.src);scriptNodes.push(e)}},cookie:'',activeElement:null,referrer:options.referrer||''};
+ const endLink=options.endSpotify?Object.assign(get('#end-spotify'),{hidden:true,dataset:{platform:'spotify',placement:'preview_end'},href:options.endSpotify}):null;
+ if(endLink)links.push(endLink);
+ const document={querySelector:s=>s==='#end-spotify'?endLink:get(s),querySelectorAll:s=>s==='a[data-platform]'?links:s==='main > section'?sections:[],createElement:()=>new Element(),head:{append:e=>{scripts.push(e.src);scriptNodes.push(e)}},cookie:'',activeElement:null,referrer:options.referrer||''};
  if(cookiesBlocked)Object.defineProperty(document,'cookie',{get(){throw Error('Cookie access denied')},set(){throw Error('Cookie write denied')}});
  const hostname=production?'www.vrtgmusic.ca':'localhost';
  const search=options.search??'?utm_source=meta&utm_campaign=test';
@@ -60,5 +62,14 @@ check('Diagnostics distinguish requested, loaded and error; event buffer is boun
 for(const [label,navigator,expected] of [['clipboard',{clipboard:{writeText:async()=>{}}},true],['cancelled native share',{share:async()=>{const e=Error();e.name='AbortError';throw e}},false]]){
  const s=setup(null,true,false,{navigator});await s.get('#share').emit('click');assert.equal(s.events.some(e=>e.event==='share_success'),expected);checks.push('Share success only after '+label);console.log('PASS',checks.at(-1));
 }
+check('End Spotify CTA appears only at completion with a valid link, tracks placement, hides on replay',()=>{
+ const s=setup(null,true,false,{endSpotify:'https://open.spotify.com/track/AAAAAAAAAAAAAAAAAAAAAA'});
+ const cta=s.get('#end-spotify');assert.equal(cta.hidden,true);
+ s.get('#play').emit('click');s.tick(10);assert.equal(cta.hidden,true);
+ s.end();assert.equal(cta.hidden,false);cta.emit('click');
+ assert.equal(s.events.at(-1).event,'streaming_click');assert.equal(s.events.at(-1).placement,'preview_end');
+ s.get('#play').emit('click');assert.equal(cta.hidden,true);
+ const invalid=setup(null,true,false,{endSpotify:'https://example.com/fake'});invalid.end();assert.equal(invalid.get('#end-spotify').hidden,true);
+});
 await writeFile(new URL('../docs/racine-unit-results.json',import.meta.url),JSON.stringify({passed:checks.length,checks},null,2));
 console.log(`${checks.length} scenario groups passed.`);

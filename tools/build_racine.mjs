@@ -19,11 +19,15 @@ for (const [id] of available) {
   if (racine.streamingLinks[id].includes('5kDvLDSBbMkZurIQkcBvCD')) throw Error('Lien CORRIDA interdit pour RACINE');
 }
 const platformHTML = platforms.map(([id,name,logo]) => {
-  const inner = `<img src="/corrida/logos/${logo}" width="22" height="22" alt=""><span>${name}</span>`;
+  const primary = id === 'spotify';
+  const label = primary && racine.streamingLinks[id] ? 'Écouter sur Spotify' : name;
+  const inner = `<img src="${primary?'/racine/logos/spotify-official.png':'/corrida/logos/'+logo}" width="${primary?28:20}" height="${primary?28:20}" alt=""><span>${label}</span>`;
   return racine.streamingLinks[id]
-    ? `<a href="${escape(racine.streamingLinks[id])}" data-platform="${id}" data-placement="main" target="_blank" rel="noopener">${inner}<span class="sr-only"> — RACINE, nouvel onglet</span><span aria-hidden="true" class="arrow">↗</span></a>`
-    : `<div class="platform-unavailable" aria-label="${name} — bientôt disponible">${inner}<span class="soon">Bientôt</span></div>`;
+    ? `<a class="${primary?'spotify-primary':'platform-secondary'}" href="${escape(racine.streamingLinks[id])}" data-platform="${id}" data-placement="main" target="_blank" rel="noopener">${inner}<span class="sr-only"> — RACINE, nouvel onglet</span></a>`
+    : `<div class="platform-unavailable" data-service="${id}" aria-label="${name} — bientôt disponible">${inner}<span class="soon">${primary?'Disponible le 12 décembre':'Bientôt'}</span></div>`;
 }).join('\n');
+const endCTA = racine.streamingLinks.spotify
+  ? `<a id="end-spotify" class="spotify-primary" hidden href="${escape(racine.streamingLinks.spotify)}" data-platform="spotify" data-placement="preview_end" target="_blank" rel="noopener"><img src="/racine/logos/spotify-official.png" width="28" height="28" alt=""><span>Écouter sur Spotify</span><span class="sr-only"> — RACINE, nouvel onglet</span></a>` : '';
 const schema = {'@context':'https://schema.org','@graph':[
   {'@type':'WebPage','@id':canonical+'#webpage',url:canonical,name:title,description,inLanguage:'fr',mainEntity:{'@id':canonical+'#recording'},about:{'@id':artistId}},
   {'@type':'Person','@id':artistId,name:'VRTG',alternateName:'Vertige',url:'https://www.vrtgmusic.ca/',description:'VRTG (Vertige) est un artiste de rap alternatif francophone, nourri par le métal et les textures industrielles.',...(racine.verifiedArtistProfiles.length ? {sameAs:racine.verifiedArtistProfiles} : {})},
@@ -57,8 +61,8 @@ const html = `<!doctype html>
   <link rel="icon" href="/favicon.svg">
   <link rel="preload" href="/racine/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/racine/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/racine/page.css?v=2">
-  <script type="module" src="/racine/page.mjs?v=4"></script>
+  <link rel="stylesheet" href="/racine/page.css?v=3">
+  <script type="module" src="/racine/page.mjs?v=5"></script>
   <script type="application/ld+json">${JSON.stringify(schema).replaceAll('<','\\u003c')}</script>
 </head>
 <body>
@@ -94,6 +98,7 @@ const html = `<!doctype html>
                 <p id="status" role="status" aria-live="polite"></p>
               </div>
             </div>
+${endCTA}
           </div>
           <p class="hero-caption" aria-hidden="true">VRTG / RACINE<br><span>LE DEUIL — II</span></p>
         </div>

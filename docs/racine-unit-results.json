@@ -1,5 +1,5 @@
 {
-  "passed": 25,
+  "passed": 26,
   "checks": [
     "No provider before consent; native fallback and controls available",
     "Refusal never loads providers and never stops audio",
@@ -25,6 +25,7 @@
     "Seek metadata does not claim listening time",
     "Diagnostics distinguish requested, loaded and error; event buffer is bounded",
     "Share success only after clipboard",
-    "Share success only after cancelled native share"
+    "Share success only after cancelled native share",
+    "End Spotify CTA appears only at completion with a valid link, tracks placement, hides on replay"
   ]
 }

@@ -3,6 +3,7 @@ import {streamingDestination} from '../corrida/streaming-links.mjs';
 import {createReleaseMeasurement} from '../shared/release-measurement.mjs?v=4';
 const $=selector=>document.querySelector(selector);
 const audio=$('#audio'),play=$('#play'),progress=$('#progress');
+const endSpotify=$('#end-spotify');
 const measure=createReleaseMeasurement({track:'racine',ga4Id:'G-YKZ3LHVF9N',previewStartSeconds:racine.previewStartSeconds});
 let active=false,failed=false,heard=0,previousTime=0,previousClock=0,resuming=false;
 const sent=new Set();
@@ -35,6 +36,7 @@ play.addEventListener('click',()=>{
   if(!audio.paused&&!failed){audio.pause();return}
   if(failed){failed=false;audio.load()}
   if(audio.ended)audio.currentTime=0;
+  if(endSpotify)endSpotify.hidden=true;
   $('#status').textContent='Chargement de l’extrait…';
   // Synchronous play within the tap preserves iOS and in-app browser activation.
   audio.play()?.catch(e=>{if(e.name!=='AbortError')error()});sync();
@@ -56,6 +58,7 @@ for(const event of ['waiting','stalled'])audio.addEventListener(event,()=>{sampl
 audio.addEventListener('loadedmetadata',sync);audio.addEventListener('error',error);
 audio.addEventListener('ended',()=>{
   sample();active=false;
+  if(endSpotify&&streamingDestination(endSpotify))endSpotify.hidden=false;
   if(heard>=racine.previewSeconds-.4){once('audio_progress','progress_100',{audio_progress:100});once('audio_complete')}
   $('#status').textContent='';sync();
 });
