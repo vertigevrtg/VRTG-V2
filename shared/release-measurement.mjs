@@ -1,11 +1,11 @@
 // Single delivery owner. Keep direct delivery until the new GTM container has
 // been audited/published, then replace direct delivery rather than adding a second tag.
 export const measurementSettings = Object.freeze({
-  ga4Id:'G-J7VT42778D', metaPixelId:'1316138754003544',
-  gtmId:'GTM-MRXZGHW3', delivery:'direct', gtmStatus:'pending_audit', version:'racine-3'
+  metaPixelId:'1316138754003544',
+  gtmId:'GTM-MRXZGHW3', delivery:'direct', gtmStatus:'pending_audit', version:'racine-4'
 });
-export function createReleaseMeasurement({track, previewStartSeconds = 0}) {
-  const {ga4Id,metaPixelId}=measurementSettings;
+export function createReleaseMeasurement({track, ga4Id, previewStartSeconds = 0}) {
+  const {metaPixelId}=measurementSettings;
   const $=selector=>document.querySelector(selector);
   const production=/^(www\.)?vrtgmusic\.ca$/.test(location.hostname) && location.pathname.replace(/\/$/,'')==='/'+track;
   // CORRIDA's consent was page-scoped; do not silently broaden its scope.
@@ -26,7 +26,7 @@ export function createReleaseMeasurement({track, previewStartSeconds = 0}) {
     measurement_version:measurementSettings.version,analytics_consent:consent.analytics?'granted':'denied',
     ads_consent:consent.ads?'granted':'denied',...campaign});
   // Local, bounded diagnostics: "queued" and "loaded" are not receipt confirmations.
-  window.vrtgMeasurement=Object.freeze({status:()=>({settings:{...measurementSettings},production,debug,
+  window.vrtgMeasurement=Object.freeze({status:()=>({settings:{...measurementSettings,ga4Id},production,debug,
     consent:{...consent},scripts:{...health},counts:{...counts},recent:recent.map(item=>({...item}))})});
   function script(src,provider){const tag=document.createElement('script');tag.async=true;tag.src=src;
     tag.dataset.vrtgProvider=provider;tag.dataset.vrtgState='requested';

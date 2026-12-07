@@ -1,9 +1,9 @@
 import {racine} from './config.mjs';
 import {streamingDestination} from '../corrida/streaming-links.mjs';
-import {createReleaseMeasurement} from '../shared/release-measurement.mjs?v=3';
+import {createReleaseMeasurement} from '../shared/release-measurement.mjs?v=4';
 const $=selector=>document.querySelector(selector);
 const audio=$('#audio'),play=$('#play'),progress=$('#progress');
-const measure=createReleaseMeasurement({track:'racine',previewStartSeconds:racine.previewStartSeconds});
+const measure=createReleaseMeasurement({track:'racine',ga4Id:'G-YKZ3LHVF9N',previewStartSeconds:racine.previewStartSeconds});
 let active=false,failed=false,heard=0,previousTime=0,previousClock=0,resuming=false;
 const sent=new Set();
 const once=(event,key=event,extra={})=>{if(!sent.has(key)){sent.add(key);measure(event,{listened_seconds:Math.round(heard*10)/10,...extra})}};
