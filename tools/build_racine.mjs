@@ -18,19 +18,19 @@ for (const [id] of available) {
   if (!streamingDestination({dataset:{platform:id},href:racine.streamingLinks[id]})) throw Error(`Lien ${id} invalide`);
   if (racine.streamingLinks[id].includes('5kDvLDSBbMkZurIQkcBvCD')) throw Error('Lien CORRIDA interdit pour RACINE');
 }
-const platformHTML = platforms.map(([id,name,logo]) => {
+const platformHTML = available.map(([id,name,logo]) => {
   const primary = id === 'spotify';
-  const label = primary && racine.streamingLinks[id] ? 'Écouter sur Spotify' : name;
+  const label = primary ? 'Écouter RACINE sur Spotify' : name;
   const inner = `<img src="${primary?'/racine/logos/spotify-official.png':'/corrida/logos/'+logo}" width="${primary?28:20}" height="${primary?28:20}" alt=""><span>${label}</span>`;
-  return racine.streamingLinks[id]
-    ? `<a class="${primary?'spotify-primary':'platform-secondary'}" href="${escape(racine.streamingLinks[id])}" data-platform="${id}" data-placement="main" target="_blank" rel="noopener">${inner}<span class="sr-only"> — RACINE, nouvel onglet</span></a>`
-    : `<div class="platform-unavailable" data-service="${id}" aria-label="${name} — bientôt disponible">${inner}<span class="soon">${primary?'Disponible le 12 décembre':'Bientôt'}</span></div>`;
+  return `<a class="${primary?'spotify-primary':'platform-secondary'}" href="${escape(racine.streamingLinks[id])}" data-platform="${id}" data-placement="main" target="_blank" rel="noopener">${inner}<span class="sr-only"> — RACINE, nouvel onglet</span></a>`;
 }).join('\n');
+const streaming = available.length ? `
+            <nav class="streaming" aria-labelledby="platform-title">
+              <h2 id="platform-title">Écouter RACINE sur</h2>
+              <div class="platforms">${platformHTML}</div>
+            </nav>` : '';
 const endCTA = racine.streamingLinks.spotify
   ? `<a id="end-spotify" class="spotify-primary" hidden href="${escape(racine.streamingLinks.spotify)}" data-platform="spotify" data-placement="preview_end" target="_blank" rel="noopener"><img src="/racine/logos/spotify-official.png" width="28" height="28" alt=""><span>Écouter sur Spotify</span><span class="sr-only"> — RACINE, nouvel onglet</span></a>` : '';
-const originCTA = racine.streamingLinks.spotify
-  ? `<a class="spotify-secondary" href="${escape(racine.streamingLinks.spotify)}" data-platform="spotify" data-placement="origin" target="_blank" rel="noopener">Écouter RACINE sur Spotify<span class="sr-only"> — nouvel onglet</span></a>`
-  : '<button class="spotify-secondary" type="button" disabled aria-describedby="origin-spotify-status">Écouter RACINE sur Spotify</button><span id="origin-spotify-status" class="spotify-secondary-status">Bientôt disponible</span>';
 const schema = {'@context':'https://schema.org','@graph':[
   {'@type':'WebPage','@id':canonical+'#webpage',url:canonical,name:title,description,inLanguage:'fr',mainEntity:{'@id':canonical+'#recording'},about:{'@id':artistId}},
   {'@type':'Person','@id':artistId,name:'VRTG',alternateName:'Vertige',url:'https://www.vrtgmusic.ca/',description:'VRTG (Vertige) est un artiste de rap alternatif francophone, nourri par la colère et la rage.',...(racine.verifiedArtistProfiles.length ? {sameAs:racine.verifiedArtistProfiles} : {})},
@@ -64,13 +64,13 @@ const html = `<!doctype html>
   <link rel="icon" href="/favicon.svg">
   <link rel="preload" href="/racine/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/racine/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/racine/page.css?v=4">
+  <link rel="stylesheet" href="/racine/page.css?v=5">
   <script type="module" src="/racine/page.mjs?v=5"></script>
   <script type="application/ld+json">${JSON.stringify(schema).replaceAll('<','\\u003c')}</script>
 </head>
 <body>
   <div class="site-content" id="page-scroll">
-    <a class="skip" href="#platform-title">Aller à l’écoute</a>
+    <a class="skip" href="${racine.streamingLinks.spotify ? '#platform-title' : '#excerpt-player'}">Aller à l’écoute</a>
     <header class="site-header container"><a class="brand" href="/" aria-label="VRTG, accueil">VRTG</a><span class="genre">RAP ALTERNATIF</span></header>
     <main id="main">
       <section class="hero" aria-labelledby="title">
@@ -83,12 +83,8 @@ const html = `<!doctype html>
             <p class="eyebrow"><span class="dash" aria-hidden="true"></span> LE DEUIL — II</p>
             <h1 id="title">RACINE</h1>
             <p class="subtitle">La colère prend racine.</p>
-            <nav class="streaming" aria-labelledby="platform-title">
-              <h2 id="platform-title">${available.length?'Écouter RACINE sur':'RACINE — bientôt sur'}</h2>
-              <div class="platforms">${platformHTML}</div>
-              <p id="streaming-prompt">${available.length?'Le morceau intégral, sur ta plateforme.':'Avant-sortie · Découvre l’extrait ci-dessous.'}</p>
-            </nav>
-            <div class="player" aria-label="Extrait de RACINE">
+${racine.streamingLinks.spotify ? streaming : ''}
+            <div class="player${racine.streamingLinks.spotify ? '' : ' player-primary'}" id="excerpt-player" tabindex="-1" aria-label="Extrait de RACINE">
               <img class="player-cover" src="/racine/pochette-480.webp" width="480" height="480" alt="Pochette de RACINE" loading="lazy">
               <div class="player-body">
                 <div id="controls" hidden>
@@ -101,20 +97,21 @@ const html = `<!doctype html>
                 <p id="status" role="status" aria-live="polite"></p>
               </div>
             </div>
+${racine.streamingLinks.spotify ? '' : streaming}
 ${endCTA}
+${available.length ? '' : '            <p id="streaming-prompt">Disponible le 12 décembre.</p>'}
           </div>
           <p class="hero-caption" aria-hidden="true">VRTG / RACINE<br><span>LE DEUIL — II</span></p>
         </div>
       </section>
       <section class="origin" aria-labelledby="origin-title">
         <div class="origin-layout container">
-          <figure class="official-cover"><img src="/racine/pochette-960.webp" srcset="/racine/pochette-480.webp 480w, /racine/pochette-960.webp 960w" sizes="(min-width:768px) 40vw, 90vw" width="960" height="960" loading="lazy" alt="Pochette officielle de RACINE : écorces, feuilles et chardons assemblés en sculpture dans l’angle d’une pièce blanche."><figcaption>RACINE — VRTG <span>POCHETTE OFFICIELLE</span></figcaption></figure>
-          <div class="origin-copy"><p class="eyebrow">01 — L’ORIGINE</p><h2 id="origin-title">La colère.<br>Jusqu’aux racines.</h2>
+          <div><p class="eyebrow">01 — L’ORIGINE</p><h2 id="origin-title">La colère.<br>Jusqu’aux racines.</h2></div>
+          <div class="origin-copy">
             <p class="lead">As-tu envie d'entendre à quoi ressemble la deuxième étape du deuil, celle de la colère ?</p>
             <p>En vieillissant, tu vas perdre des gens que tu aimes. Des amis, des proches, tes parents. Et ces pertes te font réaliser à quel point tu as besoin de t'enraciner dans ce qui reste : ta famille, tes amis, ceux que tu aimes. Sans eux, tu n'es qu'un esprit qui ne s'incarne pas sur Terre.</p>
             <p>RACINE, c'est ça. C'est une tempête, un deuil et l'insoutenable nécessité de retrouver, au plus profond de tes souvenirs, les racines qui ont fait de toi ce que tu es aujourd'hui.</p>
             <p>Si toi aussi, tu as déjà ressenti cette colère de ne rien pouvoir changer, cette rage face à l'absence de quelqu'un que tu aimes, alors on a probablement quelque chose en commun. C'est aussi pour toi que j'ai écrit ce morceau.</p>
-            ${originCTA}
           </div>
         </div>
       </section>
