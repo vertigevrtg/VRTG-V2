@@ -1,0 +1,24 @@
+{
+  "passed": 11,
+  "checks": [
+    "All links, assets, anchors, H1 and core metadata: /",
+    "All links, assets, anchors, H1 and core metadata: /frequences",
+    "All links, assets, anchors, H1 and core metadata: /fragments",
+    "All links, assets, anchors, H1 and core metadata: /creatures",
+    "All links, assets, anchors, H1 and core metadata: /corrida",
+    "All links, assets, anchors, H1 and core metadata: /racine",
+    "RACINE indexable HTML, exact official lyrics, prerelease states and connected JSON-LD graph",
+    "Sitemap matches all six canonical pages; robots permits RACINE",
+    "Font signatures, self hosting, budgets, responsive CSS and module dependencies",
+    "WCAG AA text contrast for six declared foreground/background combinations",
+    "CORRIDA and main site sources unchanged by export"
+  ],
+  "contrast_ratios": {
+    "eae6e1/0d0d0d": 15.65,
+    "b8b2aa/0d0d0d": 9.24,
+    "3a3833/eae6e1": 9.43,
+    "55534d/eae6e1": 6.19,
+    "5e2929/eae6e1": 9.26,
+    "d0cbc3/171715": 11.12
+  }
+}

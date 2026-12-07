@@ -1,0 +1,22 @@
+{
+  "passed": 17,
+  "checks": [
+    "No provider before consent; native fallback and controls available",
+    "Refusal never loads providers and never stops audio",
+    "Cookie access denied by the browser does not break consent or playback",
+    "Audience consent only; no replay of pre-consent audio events",
+    "Advertising consent only sends to existing pixel",
+    "Single GA4 and pixel installation; no GTM loaded in parallel",
+    "Withdrawal revokes delivery without interrupting playback or replaying events",
+    "Expired and malformed stored choices default to denial",
+    "Stored purposes respected; cross-tab clear revokes both",
+    "Seeking, pause and stalls do not count as listening",
+    "Progress 25/50/75/100 and completion emitted once for genuine playback",
+    "Playback speed counts wall-clock listening",
+    "Verified outgoing click: CORRIDA name, UTM, immediate delivery, deduplication",
+    "Unknown or unsafe destinations are not conversion events",
+    "Preview domains never send live provider requests",
+    "Lyrics and share names; no lyric event on closing",
+    "Playback error allows retry without a false start"
+  ]
+}

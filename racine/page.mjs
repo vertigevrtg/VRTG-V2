@@ -1,122 +1,79 @@
-import { racine } from './config.mjs';
-
-function measure(event, extra = {}) {
-  const detail = {event, track: 'racine', page_path: location.pathname, ...extra};
-  window.dataLayer = window.dataLayer || [];
-  window.dataLayer.push(detail);
-  window.dispatchEvent(new CustomEvent('vrtg:analytics', {detail}));
-  if (typeof window.vrtgAnalytics === 'function') window.vrtgAnalytics(detail);
-}
-
-function landrDestination() {
-  try {
-    const url = new URL(racine.landrUrl);
-    if (racine.landrVerifiedTrack !== 'racine' || url.protocol !== 'https:' ||
-        url.hostname !== 'release.landr.com' || url.username || url.password || url.port ||
-        !/^\/[A-Za-z0-9_-]+\/?$/.test(url.pathname) || url.pathname.replaceAll('/', '') === '059442004688') return null;
-    return url;
-  } catch { return null; }
-}
-const destination = landrDestination();
-if (destination) {
-  const link = document.createElement('a');
-  link.className = 'cta';
-  link.href = destination.href;
-  const label = document.createElement('span');
-  label.textContent = 'Pré-sauvegarde RACINE';
-  const subtitle = document.createElement('span');
-  subtitle.className = 'cta-subtitle';
-  subtitle.textContent = 'sur ta plateforme préférée';
-  link.append(label, subtitle);
-  link.setAttribute('aria-describedby', 'presave-help');
-  link.addEventListener('click', () => measure('racine_landr_click', {platform: 'landr', link_url: destination.href}));
-  document.querySelector('#action').replaceChildren(link);
-  document.querySelector('#presave-help').textContent = racine.librarySaveVerified
-    ? 'Retrouve RACINE dans ta bibliothèque dès sa sortie.'
-    : 'Choisis ta plateforme et confirme ta pré-sauvegarde sur LANDR.';
-  const platforms = racine.presavePlatforms || [];
-  if (platforms.length) {
-    const list = document.querySelector('#platforms');
-    for (const item of list.children) {
-      item.hidden = !platforms.some(platform => platform.id === item.dataset.platform);
-    }
-    list.setAttribute('aria-label', 'Plateformes disponibles sur LANDR');
-    document.querySelector('#platform-status').hidden = true;
+import {racine} from './config.mjs';
+import {streamingDestination} from '../corrida/streaming-links.mjs';
+import {createReleaseMeasurement} from '../shared/release-measurement.mjs';
+const $=selector=>document.querySelector(selector);
+const audio=$('#audio'),play=$('#play'),progress=$('#progress');
+const measure=createReleaseMeasurement({track:'racine',previewStartSeconds:racine.previewStartSeconds});
+let active=false,failed=false,heard=0,previousTime=0,previousClock=0;
+const sent=new Set();
+const once=(event,key=event,extra={})=>{if(!sent.has(key)){sent.add(key);measure(event,{listened_seconds:Math.round(heard*10)/10,...extra})}};
+const time=value=>`${Math.floor(value/60)}:${String(Math.floor(value%60)).padStart(2,'0')}`;
+function sample(){
+  const now=performance.now(),delta=audio.currentTime-previousTime,elapsed=Math.max(0,(now-previousClock)/1000);
+  if(active&&!audio.seeking&&delta>0&&delta<=elapsed*audio.playbackRate+.15){
+    heard+=Math.min(delta/audio.playbackRate,elapsed);
+    once('audio_play');
+    for(const percent of [25,50,75])if(heard>=racine.previewSeconds*percent/100)once('audio_progress','progress_'+percent,{audio_progress:percent});
   }
+  previousTime=audio.currentTime;previousClock=now;
 }
-
-if (racine.fullTrackFile && /^[\w-]+\.mp3$/.test(racine.fullTrackFile)) {
-  const audio = document.createElement('audio');
-  audio.controls = true; // Accessible native fallback until custom controls are installed.
-  audio.preload = 'metadata';
-  audio.src = '/racine/' + encodeURIComponent(racine.fullTrackFile);
-  audio.setAttribute('aria-label', 'RACINE, écoute intégrale');
-  const player = document.querySelector('.player');
-  const play = document.querySelector('.play');
-  const progress = document.querySelector('#audio-progress');
-  const status = document.querySelector('#audio-status');
-  const elapsed = document.querySelector('#elapsed');
-  const duration = document.querySelector('#duration');
-  const milestones = new Set();
-  let started = false;
-  let failed = false;
-  const time = seconds => Number.isFinite(seconds) ? `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}` : '—:—';
-  function sync() {
-    const valid = Number.isFinite(audio.duration) && audio.duration > 0;
-    progress.disabled = !valid;
-    progress.max = valid ? audio.duration : 100;
-    progress.value = audio.currentTime;
-    elapsed.textContent = time(audio.currentTime);
-    duration.textContent = time(audio.duration);
-    progress.setAttribute('aria-valuetext', `${time(audio.currentTime)} sur ${time(audio.duration)}`);
-    const playing = !audio.paused && !audio.ended;
-    play.classList.toggle('playing', playing);
-    play.setAttribute('aria-label', failed ? 'Réessayer l’écoute de RACINE' : playing ? 'Mettre RACINE en pause' : 'Écouter RACINE en intégralité');
-    if (!valid) return;
-    // Actual unique media ranges heard: seeking forward never earns skipped milestones.
-    let heard = 0;
-    for (let i = 0; i < audio.played.length; i++) heard += audio.played.end(i) - audio.played.start(i);
-    for (const percent of [25, 50, 75, 100]) {
-      const reached = percent === 100 ? audio.ended && heard >= audio.duration - 0.5 : heard / audio.duration >= percent / 100;
-      if (started && reached && !milestones.has(percent)) {
-        milestones.add(percent);
-        measure('racine_listen_progress', {listen_percent: percent, duration_seconds: Math.round(audio.duration)});
-      }
-    }
-  }
-  function error() {
-    failed = true;
-    status.textContent = 'Impossible de charger le morceau. Appuie sur lecture pour réessayer.';
-    sync();
-  }
-  play.addEventListener('click', () => {
-    if (audio.paused || failed) {
-      if (failed) { audio.load(); failed = false; }
-      status.textContent = 'Chargement du morceau…';
-      audio.play().catch(e => { if (e.name !== 'AbortError') error(); });
-    } else audio.pause();
-  });
-  progress.addEventListener('input', () => { audio.currentTime = Number(progress.value); sync(); });
-  audio.addEventListener('playing', () => {
-    failed = false;
-    status.textContent = 'Lecture en cours · RACINE';
-    if (!started) { started = true; measure('racine_listen_start'); }
-    sync();
-  });
-  audio.addEventListener('pause', () => { if (!failed && !audio.ended) status.textContent = 'En pause · Reprends quand tu veux.'; sync(); });
-  for (const event of ['loadstart', 'waiting', 'stalled']) audio.addEventListener(event, () => { if (!audio.paused) status.textContent = 'Chargement du morceau…'; });
-  for (const event of ['loadedmetadata', 'durationchange', 'timeupdate', 'seeked']) audio.addEventListener(event, sync);
-  audio.addEventListener('ended', () => {
-    status.textContent = 'Écoute terminée · Tu peux relancer le morceau.';
-    document.querySelector('#replay-invitation').textContent = 'Tu l’as découvert. Retrouve-le dès sa sortie.';
-    document.querySelector('#presave').classList.add('highlight');
-    sync();
-  });
-  audio.addEventListener('error', error);
-  document.querySelector('#native-player').append(audio);
-  audio.controls = false;
-  audio.hidden = true;
-  player.hidden = false;
-  status.textContent = 'Le morceau complet. À ton rythme.';
-  sync();
+function sync(){
+  const valid=Number.isFinite(audio.duration)&&audio.duration>0;
+  progress.disabled=!valid;progress.max=valid?audio.duration:racine.previewSeconds;progress.value=audio.currentTime;
+  progress.setAttribute('aria-valuetext',`${time(audio.currentTime)} sur ${time(valid?audio.duration:racine.previewSeconds)}`);
+  $('#elapsed').textContent=time(audio.currentTime);
+  const playing=!audio.paused&&!audio.ended;
+  play.classList.toggle('playing',playing);
+  const label=playing?'Mettre en pause':failed?'Réessayer l’extrait':audio.ended?'Réécouter l’extrait':audio.currentTime>0?'Reprendre l’extrait':'Écouter l’extrait';
+  $('#play-label').textContent=label;play.setAttribute('aria-label',label+' de RACINE');
 }
+function error(){active=false;failed=true;$('#status').textContent='L’extrait n’a pas pu démarrer. Appuie sur lecture pour réessayer.';sync()}
+play.addEventListener('click',()=>{
+  if(!audio.paused&&!failed){audio.pause();return}
+  if(failed){failed=false;audio.load()}
+  if(audio.ended)audio.currentTime=0;
+  $('#status').textContent='Chargement de l’extrait…';
+  // Synchronous play within the tap preserves iOS and in-app browser activation.
+  audio.play()?.catch(e=>{if(e.name!=='AbortError')error()});sync();
+});
+progress.addEventListener('input',()=>{sample();active=false;audio.currentTime=Number(progress.value);sync()});
+audio.addEventListener('playing',()=>{failed=false;active=true;previousTime=audio.currentTime;previousClock=performance.now();$('#status').textContent='';sync()});
+audio.addEventListener('timeupdate',()=>{sample();sync()});
+audio.addEventListener('pause',()=>{sample();active=false;sync()});
+audio.addEventListener('seeking',()=>{active=false;previousTime=audio.currentTime});
+audio.addEventListener('seeked',()=>{active=!audio.paused;previousTime=audio.currentTime;previousClock=performance.now();sync()});
+audio.addEventListener('ratechange',()=>{previousTime=audio.currentTime;previousClock=performance.now()});
+for(const event of ['waiting','stalled'])audio.addEventListener(event,()=>{sample();active=false});
+audio.addEventListener('loadedmetadata',sync);audio.addEventListener('error',error);
+audio.addEventListener('ended',()=>{
+  sample();active=false;
+  if(heard>=racine.previewSeconds-.4){once('audio_progress','progress_100',{audio_progress:100});once('audio_complete')}
+  $('#status').textContent='';sync();
+});
+const lastClick=new Map();
+for(const link of document.querySelectorAll('a[data-platform]')){
+  const click=event=>{
+    if(event.type==='auxclick'&&event.button!==1)return;
+    const destination=streamingDestination(link);if(!destination)return;
+    const now=performance.now();if(now-(lastClick.get(destination.platform)??-Infinity)<1000)return;
+    lastClick.set(destination.platform,now);sample();
+    // Match CORRIDA's conversion name; do not send a second platform_click alias.
+    measure('streaming_click',{platform:destination.platform,link_url:destination.url,destination_url:destination.url,placement:link.dataset.placement||'main'});
+    audio.pause(); // Native HTTPS link opens a new tab; no artificial navigation delay.
+  };
+  link.addEventListener('click',click);link.addEventListener('auxclick',click);
+}
+$('#lyrics').addEventListener('toggle',()=>{if($('#lyrics').open)measure('lyrics_expand')});
+$('#share').hidden=false;
+$('#share').addEventListener('click',async()=>{
+  measure('share_click',{method:navigator.share?'native':'clipboard'});
+  const url='https://vrtgmusic.ca/racine';
+  try{
+    if(navigator.share)await navigator.share({title:'RACINE — VRTG',text:'La colère prend racine.',url});
+    else if(navigator.clipboard){await navigator.clipboard.writeText(url);$('#share-status').textContent='Lien copié.'}
+    else $('#share-status').textContent='Lien à partager : '+url;
+  }catch(e){if(e.name!=='AbortError')$('#share-status').textContent='Lien à partager : '+url}
+});
+for(const link of document.querySelectorAll('a[href="#privacy"]'))link.addEventListener('click',()=>{$('#privacy').open=true});
+if(location.hash==='#privacy')$('#privacy').open=true;
+audio.controls=false;audio.hidden=true;$('#controls').hidden=false;sync();
