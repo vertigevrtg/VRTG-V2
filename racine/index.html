@@ -24,13 +24,13 @@
   <link rel="icon" href="/favicon.svg">
   <link rel="preload" href="/racine/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/racine/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/racine/page.css?v=5">
+  <link rel="stylesheet" href="/racine/page.css?v=6">
   <script type="module" src="/racine/page.mjs?v=5"></script>
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":"https://vrtgmusic.ca/racine#webpage","url":"https://vrtgmusic.ca/racine","name":"RACINE – VRTG | Paroles et écoute | Rap alternatif","description":"Découvrez RACINE de VRTG, un morceau de rap alternatif francophone explorant la colère et le deuil. Écoutez le titre, découvrez ses paroles et son univers artistique.","inLanguage":"fr","mainEntity":{"@id":"https://vrtgmusic.ca/racine#recording"},"about":{"@id":"https://www.vrtgmusic.ca/#artist"}},{"@type":"Person","@id":"https://www.vrtgmusic.ca/#artist","name":"VRTG","alternateName":"Vertige","url":"https://www.vrtgmusic.ca/","description":"VRTG (Vertige) est un artiste de rap alternatif francophone, nourri par la colère et la rage."},{"@type":"MusicRecording","@id":"https://vrtgmusic.ca/racine#recording","name":"RACINE","url":"https://vrtgmusic.ca/racine","image":"https://vrtgmusic.ca/racine/pochette-960.webp","byArtist":{"@id":"https://www.vrtgmusic.ca/#artist"},"recordingOf":{"@id":"https://vrtgmusic.ca/racine#composition"},"inLanguage":"fr","genre":"Rap alternatif francophone"},{"@type":"MusicComposition","@id":"https://vrtgmusic.ca/racine#composition","name":"RACINE","inLanguage":"fr","lyricist":{"@id":"https://www.vrtgmusic.ca/#artist"},"lyrics":{"@type":"CreativeWork","inLanguage":"fr","text":"Projeté par le souffle d'une soirée de décembre,\nmon corps dévasté, ravagé par le choc.\nForme allongé, esprit écorché\nécorces et Troncs sur décès et le sol.\nJ’peux plus me cacher comme la bête d’Écosse.\nRafale fracasse le passé, ses gosses.\nVoile de poussière, de cendres\nVoilà les nœuds, les branches, leurs cernes.\n\nC'est loin du sommet que je prends de la hauteur.\nT’facon, j'en peux plus de ce bonheur\nc’est loin de la cime je fuis le sinistre, les cris, l’invisible, et ses pleurs.\n\nDécoupe la fine tige sur laquelle je suis assis. Ramène la scie.\nLe vent siffle dans forêt triste. soudain, séisme d’une fin de vie.\nje suis enseveli (inspire)\nsous pluie d’astéroïdes,\nAvec débris, des plis, mes rides\nUne âme partie (inspire)\nLa voûte se couvre, le temps se courbe. La foudre se fout de tout.\n\nJe gratte la pierre que l’hiver a glacé,\nle rouge dans mes yeux, c'est pas le THC.\nJe frappe le vide que la mort a laissé,\nLe sang sur jointure, c’est aucune pitié.\nJe creuse la croûte que le temps à fixer\nLa rouille sur la peau, c'est le fruit du passé.\nMes ongles arrachés raclent les recoins de mes racines oubliées.\n\nhorrible arrière goût amer de colère écrase mes molaires.\nMâchoire et gorge serrée. je dégueule seul la gerbe de fleurs fanées.\nMa main fouille dans les feuilles du deuil.\nSève de peine coule, ruisselle dans des veines de haine.\nMon ame fouille dans les feuilles du deuil.\nSève de peine coule, ruisselle dans des veines de haine.\n\nJe suis dans parc jurassique\nressuscite mes fossiles.\nramène à la vie mes origines,\nappelle moi Jésus Christ.\nsous d’épaisses couches d'argile,\napparaissent milles et une nuits et vestiges,\nil me faudra plus que ces putains lignes pour purifier les multiples reliques pourries.\n\nJ’grave sur les rescapés du désastre mes initiales et e tournoi.\nmon œil aperçoit de nouvelles montagnes au loin. maintenant toi aussi tu les vois.\nleurs pointes touchent les étoiles, les astres, les messages laissés par les anciens.\nJe les piège, les garde, les tiens sagement  au fond d’un morceau de chagrin.\n\nJe gratte le papier que la chimère a laissé,\nblessure dans mes yeux, non réfermée\nJ’embrasse mes fils que la vie m’a donné.\nCorrida dans l’coeur, non terminée.\nJe quitte le vide que le 28 a créé\nLa rouille sur le bic, c'est le fruit du passé.\nMes rêves ravivés raclent les recoins d’un ciel dégagé."}}]}</script>
 </head>
 <body>
   <div class="site-content" id="page-scroll">
-    <a class="skip" href="#excerpt-player">Aller à l’écoute</a>
+    <a class="skip" href="#platform-title">Aller à l’écoute</a>
     <header class="site-header container"><a class="brand" href="/" aria-label="VRTG, accueil">VRTG</a><span class="genre">RAP ALTERNATIF</span></header>
     <main id="main">
       <section class="hero" aria-labelledby="title">
@@ -44,7 +44,14 @@
             <h1 id="title">RACINE</h1>
             <p class="subtitle">La colère prend racine.</p>
 
-            <div class="player player-primary" id="excerpt-player" tabindex="-1" aria-label="Extrait de RACINE">
+            <nav class="streaming" aria-labelledby="platform-title">
+              <h2 id="platform-title">RACINE — bientôt sur</h2>
+              <div class="platforms"><button type="button" class="spotify-primary platform-unavailable" data-service="spotify" disabled><img src="/racine/logos/spotify-official.png" width="28" height="28" alt=""><span>Spotify</span><span class="platform-status">Disponible le 12 décembre</span></button>
+<button type="button" class="platform-secondary platform-unavailable" data-service="apple_music" disabled><img src="/corrida/logos/applemusic.svg" width="20" height="20" alt=""><span>Apple Music</span><span class="platform-status">Bientôt</span></button>
+<button type="button" class="platform-secondary platform-unavailable" data-service="deezer" disabled><img src="/corrida/logos/deezer.svg" width="20" height="20" alt=""><span>Deezer</span><span class="platform-status">Bientôt</span></button>
+<button type="button" class="platform-secondary platform-unavailable" data-service="youtube_music" disabled><img src="/corrida/logos/youtubemusic.svg" width="20" height="20" alt=""><span>YouTube Music</span><span class="platform-status">Bientôt</span></button></div>
+            </nav>
+            <div class="player" id="excerpt-player" tabindex="-1" aria-label="Extrait de RACINE">
               <img class="player-cover" src="/racine/pochette-480.webp" width="480" height="480" alt="Pochette de RACINE" loading="lazy">
               <div class="player-body">
                 <div id="controls" hidden>
@@ -58,8 +65,6 @@
               </div>
             </div>
 
-
-            <p id="streaming-prompt">Disponible le 12 décembre.</p>
           </div>
           <p class="hero-caption" aria-hidden="true">VRTG / RACINE<br><span>LE DEUIL — II</span></p>
         </div>
