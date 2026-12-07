@@ -1,10 +1,8 @@
-// Same purpose-separated consent and direct delivery as CORRIDA V2.
-// GTM-P9FQ5WV2 is recorded for migration, not loaded alongside this adapter:
-// its published audit targets G-0HZ6HPJFMT. Enable GTM only after correcting
-// its destination and disabling the corresponding direct tags.
+// Single delivery owner. Keep direct delivery until the new GTM container has
+// been audited/published, then replace direct delivery rather than adding a second tag.
 export const measurementSettings = Object.freeze({
   ga4Id:'G-J7VT42778D', metaPixelId:'1316138754003544',
-  gtmId:'GTM-P9FQ5WV2', delivery:'direct'
+  gtmId:'GTM-MRXZGHW3', delivery:'direct', gtmStatus:'pending_audit', version:'racine-3'
 });
 export function createReleaseMeasurement({track, previewStartSeconds = 0}) {
   const {ga4Id,metaPixelId}=measurementSettings;
@@ -18,9 +16,21 @@ export function createReleaseMeasurement({track, previewStartSeconds = 0}) {
   window.gtag=window.gtag||function(){window.dataLayer.push(arguments)};
   window['ga-disable-'+ga4Id]=true;
   window.gtag('consent','default',{analytics_storage:'denied',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
-  const campaign={}, query=new URLSearchParams(location.search);
-  for(const key of ['utm_source','utm_medium','utm_campaign','utm_content','utm_term']) if(query.has(key))campaign[key]=query.get(key).slice(0,200);
-  function script(src){const tag=document.createElement('script');tag.async=true;tag.src=src;document.head.append(tag)}
+  const campaign={}, query=new URLSearchParams(location.search), debug=query.get('vrtg_debug')==='1';
+  for(const key of ['utm_source','utm_medium','utm_campaign','utm_content','utm_term','utm_id','utm_source_platform']) if(query.has(key))campaign[key]=query.get(key).replace(/[\u0000-\u001f\u007f]/g,'').slice(0,100);
+  const pageURL=new URL(location.href);pageURL.search='';pageURL.hash='';
+  for(const [key,value] of Object.entries(campaign))pageURL.searchParams.set(key,value);
+  let referrer='';try{referrer=new URL(document.referrer).origin}catch{/* Direct visit. */}
+  const health={ga4:'not_requested',meta:'not_requested'}, counts={local:0,ga4Queued:0,metaQueued:0},recent=[];
+  const context=()=>({track,track_name:track,page_path:location.pathname,preview_start_seconds:previewStartSeconds,
+    measurement_version:measurementSettings.version,analytics_consent:consent.analytics?'granted':'denied',
+    ads_consent:consent.ads?'granted':'denied',...campaign});
+  // Local, bounded diagnostics: "queued" and "loaded" are not receipt confirmations.
+  window.vrtgMeasurement=Object.freeze({status:()=>({settings:{...measurementSettings},production,debug,
+    consent:{...consent},scripts:{...health},counts:{...counts},recent:recent.map(item=>({...item}))})});
+  function script(src,provider){const tag=document.createElement('script');tag.async=true;tag.src=src;
+    tag.dataset.vrtgProvider=provider;tag.dataset.vrtgState='requested';
+    health[provider]='requested';tag.onload=()=>{health[provider]='loaded';tag.dataset.vrtgState='loaded'};tag.onerror=()=>{health[provider]='error';tag.dataset.vrtgState='error'};document.head.append(tag)}
   function clearCookies(pattern){
     let cookies;try{cookies=document.cookie}catch{return}
     for(const part of cookies.split(';')){
@@ -35,18 +45,18 @@ export function createReleaseMeasurement({track, previewStartSeconds = 0}) {
     window['ga-disable-'+ga4Id]=!consent.analytics;
     window.gtag('consent','update',{analytics_storage:consent.analytics?'granted':'denied',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
     if(production&&consent.analytics){
-      if(!gaReady){gaReady=true;window.gtag('js',new Date());window.gtag('config',ga4Id,{send_page_view:false,allow_google_signals:false,allow_ad_personalization_signals:false,cookie_prefix:track,cookie_expires:15552000});script('https://www.googletagmanager.com/gtag/js?id='+ga4Id)}
-      if(!gaPage){gaPage=true;window.gtag('event','page_view',{send_to:ga4Id,page_location:location.href,page_path:location.pathname,...campaign})}
+      if(!gaReady){gaReady=true;window.gtag('js',new Date());window.gtag('config',ga4Id,{send_page_view:false,page_location:pageURL.href,page_referrer:referrer,allow_google_signals:false,allow_ad_personalization_signals:false,cookie_prefix:track,cookie_expires:15552000});script('https://www.googletagmanager.com/gtag/js?id='+ga4Id,'ga4')}
+      if(!gaPage){gaPage=true;window.gtag('event','page_view',{send_to:ga4Id,page_location:pageURL.href,page_referrer:referrer,...context(),event_id:session+'-page',...(debug?{debug_mode:true}:{})});counts.ga4Queued++}
     }else clearCookies(new RegExp('^'+track+'_ga(?:_|$)'));
     if(production&&consent.ads){
       if(!window.fbq){
         const fbq=window.fbq=function(){fbq.callMethod?fbq.callMethod.apply(fbq,arguments):fbq.queue.push(arguments)};
         window._fbq=fbq;fbq.push=fbq;fbq.loaded=true;fbq.version='2.0';fbq.queue=[];
-        script('https://connect.facebook.net/en_US/fbevents.js');
+        script('https://connect.facebook.net/en_US/fbevents.js','meta');
       }
       window.fbq('consent','grant');
       if(!metaReady){metaReady=true;window.fbq('set','autoConfig',false,metaPixelId);window.fbq('init',metaPixelId)}
-      if(!metaPage){metaPage=true;window.fbq('trackSingle',metaPixelId,'PageView',{}, {eventID:session+'-page'})}
+      if(!metaPage){metaPage=true;window.fbq('trackSingle',metaPixelId,'PageView',{track_name:track}, {eventID:session+'-page'});counts.metaQueued++}
     }else{if(metaReady)window.fbq('consent','revoke');clearCookies(/^_fb[cp]$/)}
     $('#analytics-choice').checked=consent.analytics;$('#ads-choice').checked=consent.ads;
   }
@@ -74,12 +84,13 @@ export function createReleaseMeasurement({track, previewStartSeconds = 0}) {
     apply(valid(value)?value:{analytics:false,ads:false});
   });
   return function measure(event,extra={}){
-    const detail={track,track_name:track,page_path:location.pathname,preview_start_seconds:previewStartSeconds,...campaign,...extra,event_id:`${session}-${++sequence}`};
+    const detail={...extra,...context(),event_id:`${session}-${++sequence}`};
     // Local diagnostics do not load providers, send requests or replay old events.
     window.dataLayer.push({event,...detail});
     window.dispatchEvent(new CustomEvent('vrtg:analytics',{detail:{event,...detail}}));
+    counts.local++;recent.push({event,event_id:detail.event_id,analytics:production&&consent.analytics,ads:production&&consent.ads});if(recent.length>50)recent.shift();
     if(!production)return;
-    if(consent.analytics)window.gtag('event',event,{send_to:ga4Id,transport_type:'beacon',...detail});
-    if(consent.ads)window.fbq('trackSingleCustom',metaPixelId,event,detail,{eventID:detail.event_id});
+    if(consent.analytics){window.gtag('event',event,{send_to:ga4Id,transport_type:'beacon',...detail,...(debug?{debug_mode:true}:{})});counts.ga4Queued++}
+    if(consent.ads){window.fbq('trackSingleCustom',metaPixelId,event,detail,{eventID:detail.event_id});counts.metaQueued++}
   };
 }

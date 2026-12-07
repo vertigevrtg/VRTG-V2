@@ -78,7 +78,7 @@ assert (public/'racine/hero-desktop.webp').stat().st_size<180000
 assert (public/'racine/preview-40s.mp3').stat().st_size<700000
 for path in ['racine/page.mjs','shared/release-measurement.mjs']:
  text=(public/path).read_text()
- for module in __import__('re').findall(r"from '([^']+)'",text):assert (public/path).parent.joinpath(module).resolve().is_file(),module
+ for module in __import__('re').findall(r"from '([^']+)'",text):assert (public/path).parent.joinpath(urlparse(module).path).resolve().is_file(),module
 passed('Font signatures, self hosting, budgets, responsive CSS and module dependencies')
 # WCAG relative luminance for all normal body, secondary and button foreground pairs.
 def luminance(hexcode):

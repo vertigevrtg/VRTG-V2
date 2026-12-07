@@ -58,7 +58,7 @@ const html = `<!doctype html>
   <link rel="preload" href="/racine/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/racine/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/racine/page.css?v=2">
-  <script type="module" src="/racine/page.mjs?v=2"></script>
+  <script type="module" src="/racine/page.mjs?v=3"></script>
   <script type="application/ld+json">${JSON.stringify(schema).replaceAll('<','\\u003c')}</script>
 </head>
 <body>

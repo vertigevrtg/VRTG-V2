@@ -1,5 +1,5 @@
 {
-  "passed": 17,
+  "passed": 25,
   "checks": [
     "No provider before consent; native fallback and controls available",
     "Refusal never loads providers and never stops audio",
@@ -17,6 +17,14 @@
     "Unknown or unsafe destinations are not conversion events",
     "Preview domains never send live provider requests",
     "Lyrics and share names; no lyric event on closing",
-    "Playback error allows retry without a false start"
+    "Playback error recorded once per failed attempt, retry without a false start",
+    "Page views have track attribution and sanitized campaign URL; debug is explicit",
+    "Independent consent snapshots accompany every business event",
+    "Scroll depth follows internal scrollport and sends each milestone once",
+    "Sections observe the actual scrollport, stop observing after first view",
+    "Seek metadata does not claim listening time",
+    "Diagnostics distinguish requested, loaded and error; event buffer is bounded",
+    "Share success only after clipboard",
+    "Share success only after cancelled native share"
   ]
 }
