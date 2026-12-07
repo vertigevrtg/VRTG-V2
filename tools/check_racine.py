@@ -51,10 +51,8 @@ assert len(main_platforms)==len(set(main_platforms))
 assert set(main_platforms)<={'spotify','apple_music','deezer','youtube_music'}
 assert 'class="official-cover"' not in html
 assert html.index('id="excerpt-player"')<html.index('<section class="origin"')
-if 'spotify' in main_platforms:
- assert html.index('class="spotify-primary"')<html.index('id="excerpt-player"')
-else:
- assert 'class="player player-primary"' in html
+assert len(main_platforms)+html.count('data-service=')==4
+assert html.index('class="spotify-primary')<html.index('id="excerpt-player"')
 for link in d.platform_links:
  assert urlparse(link['href']).scheme=='https'
  assert urlparse(link['href']).hostname in ['open.spotify.com','music.apple.com','www.deezer.com','music.youtube.com']
