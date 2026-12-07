@@ -41,7 +41,20 @@ const schema = {'@context':'https://schema.org','@graph':[
   {'@type':'MusicRecording','@id':canonical+'#recording',name:'RACINE',url:canonical,image:canonical+'/pochette-960.webp',byArtist:{'@id':artistId},recordingOf:{'@id':canonical+'#composition'},inLanguage:'fr',genre:'Rap alternatif francophone',...(available.length?{sameAs:available.map(([id])=>racine.streamingLinks[id])}:{}),...(racine.releaseDate?{datePublished:racine.releaseDate}:{}),...(racine.duration?{duration:racine.duration}:{}),...(racine.isrc?{isrcCode:racine.isrc}:{})},
   {'@type':'MusicComposition','@id':canonical+'#composition',name:'RACINE',inLanguage:'fr',lyricist:{'@id':artistId},lyrics:{'@type':'CreativeWork',inLanguage:'fr',text:lyrics}}
 ]};
-const stanzaHTML = lyrics.split('\n\n').map(stanza=>`<p>${escape(stanza).replaceAll('\n','<br>')}</p>`).join('\n');
+const spotifyReminder = placement => {
+  const label = '<img src="/racine/logos/spotify-official.png" width="28" height="28" alt=""><span>Écouter sur Spotify</span>';
+  return racine.streamingLinks.spotify
+    ? `<a class="spotify-primary spotify-reminder" href="${escape(racine.streamingLinks.spotify)}" data-platform="spotify" data-placement="${placement}" target="_blank" rel="noopener">${label}<span class="sr-only"> — RACINE, nouvel onglet</span></a>`
+    : `<button type="button" class="spotify-primary spotify-reminder" disabled>${label}<span class="platform-status">Disponible le 12 décembre</span></button>`;
+};
+const lyricReminders = new Map([
+  ['La foudre se fout de tout.', 'lyrics_after_foudre'],
+  ['pour purifier les multiples reliques pourries.', 'lyrics_after_reliques']
+]);
+const stanzaHTML = lyrics.split('\n\n').map(stanza => {
+  const reminder = [...lyricReminders].find(([line]) => stanza.endsWith(line));
+  return `<p>${escape(stanza).replaceAll('\n','<br>')}</p>${reminder ? spotifyReminder(reminder[1]) : ''}`;
+}).join('\n');
 const html = `<!doctype html>
 <html lang="fr">
 <head>
@@ -68,7 +81,7 @@ const html = `<!doctype html>
   <link rel="icon" href="/favicon.svg">
   <link rel="preload" href="/racine/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/racine/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/racine/page.css?v=6">
+  <link rel="stylesheet" href="/racine/page.css?v=7">
   <script type="module" src="/racine/page.mjs?v=5"></script>
   <script type="application/ld+json">${JSON.stringify(schema).replaceAll('<','\\u003c')}</script>
 </head>
@@ -114,6 +127,7 @@ ${endCTA}
             <p>En vieillissant, tu vas perdre des gens que tu aimes. Des amis, des proches, tes parents. Et ces pertes te font réaliser à quel point tu as besoin de t'enraciner dans ce qui reste : ta famille, tes amis, ceux que tu aimes. Sans eux, tu n'es qu'un esprit qui ne s'incarne pas sur Terre.</p>
             <p>RACINE, c'est ça. C'est une tempête, un deuil et l'insoutenable nécessité de retrouver, au plus profond de tes souvenirs, les racines qui ont fait de toi ce que tu es aujourd'hui.</p>
             <p>Si toi aussi, tu as déjà ressenti cette colère de ne rien pouvoir changer, cette rage face à l'absence de quelqu'un que tu aimes, alors on a probablement quelque chose en commun. C'est aussi pour toi que j'ai écrit ce morceau.</p>
+            ${spotifyReminder('origin')}
           </div>
         </div>
       </section>
