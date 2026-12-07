@@ -46,7 +46,15 @@ assert d.canonical=='https://vrtgmusic.ca/racine'
 assert '<html lang="fr">' in html
 assert 'noindex' not in d.meta['robots']
 assert 'GTM-P9FQ5WV2' not in html and 'gtag/js' not in html and 'fbevents.js' not in html
-assert len([a for a in d.platform_links if a.get('data-placement')=='main'])+html.count('class="platform-unavailable"')==4
+main_platforms=[a['data-platform'] for a in d.platform_links if a.get('data-placement')=='main']
+assert len(main_platforms)==len(set(main_platforms))
+assert set(main_platforms)<={'spotify','apple_music','deezer','youtube_music'}
+assert 'class="official-cover"' not in html
+assert html.index('id="excerpt-player"')<html.index('<section class="origin"')
+if 'spotify' in main_platforms:
+ assert html.index('class="spotify-primary"')<html.index('id="excerpt-player"')
+else:
+ assert 'class="player player-primary"' in html
 for link in d.platform_links:
  assert urlparse(link['href']).scheme=='https'
  assert urlparse(link['href']).hostname in ['open.spotify.com','music.apple.com','www.deezer.com','music.youtube.com']
