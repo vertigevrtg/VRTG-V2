@@ -59,6 +59,9 @@ for link in d.platform_links:
  assert link['target']=='_blank' and 'noopener' in link['rel']
 assert d.audio[0]['preload']=='none' and 'autoplay' not in d.audio[0]
 assert '<details class="lyrics"' in html
+for ending in ('que j\'ai écrit ce morceau.', 'La foudre se fout de tout.', 'pour purifier les multiples reliques pourries.'):
+ following=html.split(ending+'</p>',1)[1].lstrip()
+ assert following.startswith(('<a class="spotify-primary spotify-reminder"', '<button type="button" class="spotify-primary spotify-reminder"')),ending
 for phrase in ['Projeté par le souffle', 'Mes rêves ravivés raclent les recoins d’un ciel dégagé.', 'e tournoi.', 'T’facon,'] :assert phrase in html,phrase
 assert len({item['@id'] for item in graph})==4
 recording=next(n for n in graph if n['@type']=='MusicRecording');composition=nodes[recording['recordingOf']['@id']]
