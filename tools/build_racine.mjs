@@ -18,17 +18,21 @@ for (const [id] of available) {
   if (!streamingDestination({dataset:{platform:id},href:racine.streamingLinks[id]})) throw Error(`Lien ${id} invalide`);
   if (racine.streamingLinks[id].includes('5kDvLDSBbMkZurIQkcBvCD')) throw Error('Lien CORRIDA interdit pour RACINE');
 }
-const platformHTML = available.map(([id,name,logo]) => {
+const platformHTML = platforms.map(([id,name,logo]) => {
   const primary = id === 'spotify';
-  const label = primary ? 'Écouter RACINE sur Spotify' : name;
+  const label = primary && racine.streamingLinks[id] ? 'Écouter RACINE sur Spotify' : name;
   const inner = `<img src="${primary?'/racine/logos/spotify-official.png':'/corrida/logos/'+logo}" width="${primary?28:20}" height="${primary?28:20}" alt=""><span>${label}</span>`;
+  if (!racine.streamingLinks[id]) {
+    const status = primary ? 'Disponible le 12 décembre' : 'Bientôt';
+    return `<button type="button" class="${primary?'spotify-primary':'platform-secondary'} platform-unavailable" data-service="${id}" disabled>${inner}<span class="platform-status">${status}</span></button>`;
+  }
   return `<a class="${primary?'spotify-primary':'platform-secondary'}" href="${escape(racine.streamingLinks[id])}" data-platform="${id}" data-placement="main" target="_blank" rel="noopener">${inner}<span class="sr-only"> — RACINE, nouvel onglet</span></a>`;
 }).join('\n');
-const streaming = available.length ? `
+const streaming = `
             <nav class="streaming" aria-labelledby="platform-title">
-              <h2 id="platform-title">Écouter RACINE sur</h2>
+              <h2 id="platform-title"${racine.streamingLinks.spotify ? ' class="sr-only"' : ''}>${racine.streamingLinks.spotify ? 'Écouter RACINE sur' : 'RACINE — bientôt sur'}</h2>
               <div class="platforms">${platformHTML}</div>
-            </nav>` : '';
+            </nav>`;
 const endCTA = racine.streamingLinks.spotify
   ? `<a id="end-spotify" class="spotify-primary" hidden href="${escape(racine.streamingLinks.spotify)}" data-platform="spotify" data-placement="preview_end" target="_blank" rel="noopener"><img src="/racine/logos/spotify-official.png" width="28" height="28" alt=""><span>Écouter sur Spotify</span><span class="sr-only"> — RACINE, nouvel onglet</span></a>` : '';
 const schema = {'@context':'https://schema.org','@graph':[
@@ -64,13 +68,13 @@ const html = `<!doctype html>
   <link rel="icon" href="/favicon.svg">
   <link rel="preload" href="/racine/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/racine/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/racine/page.css?v=5">
+  <link rel="stylesheet" href="/racine/page.css?v=6">
   <script type="module" src="/racine/page.mjs?v=5"></script>
   <script type="application/ld+json">${JSON.stringify(schema).replaceAll('<','\\u003c')}</script>
 </head>
 <body>
   <div class="site-content" id="page-scroll">
-    <a class="skip" href="${racine.streamingLinks.spotify ? '#platform-title' : '#excerpt-player'}">Aller à l’écoute</a>
+    <a class="skip" href="#platform-title">Aller à l’écoute</a>
     <header class="site-header container"><a class="brand" href="/" aria-label="VRTG, accueil">VRTG</a><span class="genre">RAP ALTERNATIF</span></header>
     <main id="main">
       <section class="hero" aria-labelledby="title">
@@ -83,8 +87,8 @@ const html = `<!doctype html>
             <p class="eyebrow"><span class="dash" aria-hidden="true"></span> LE DEUIL — II</p>
             <h1 id="title">RACINE</h1>
             <p class="subtitle">La colère prend racine.</p>
-${racine.streamingLinks.spotify ? streaming : ''}
-            <div class="player${racine.streamingLinks.spotify ? '' : ' player-primary'}" id="excerpt-player" tabindex="-1" aria-label="Extrait de RACINE">
+${streaming}
+            <div class="player" id="excerpt-player" tabindex="-1" aria-label="Extrait de RACINE">
               <img class="player-cover" src="/racine/pochette-480.webp" width="480" height="480" alt="Pochette de RACINE" loading="lazy">
               <div class="player-body">
                 <div id="controls" hidden>
@@ -97,9 +101,7 @@ ${racine.streamingLinks.spotify ? streaming : ''}
                 <p id="status" role="status" aria-live="polite"></p>
               </div>
             </div>
-${racine.streamingLinks.spotify ? '' : streaming}
 ${endCTA}
-${available.length ? '' : '            <p id="streaming-prompt">Disponible le 12 décembre.</p>'}
           </div>
           <p class="hero-caption" aria-hidden="true">VRTG / RACINE<br><span>LE DEUIL — II</span></p>
         </div>
