@@ -28,9 +28,12 @@ const platformHTML = platforms.map(([id,name,logo]) => {
 }).join('\n');
 const endCTA = racine.streamingLinks.spotify
   ? `<a id="end-spotify" class="spotify-primary" hidden href="${escape(racine.streamingLinks.spotify)}" data-platform="spotify" data-placement="preview_end" target="_blank" rel="noopener"><img src="/racine/logos/spotify-official.png" width="28" height="28" alt=""><span>Écouter sur Spotify</span><span class="sr-only"> — RACINE, nouvel onglet</span></a>` : '';
+const originCTA = racine.streamingLinks.spotify
+  ? `<a class="spotify-secondary" href="${escape(racine.streamingLinks.spotify)}" data-platform="spotify" data-placement="origin" target="_blank" rel="noopener">Écouter RACINE sur Spotify<span class="sr-only"> — nouvel onglet</span></a>`
+  : '<button class="spotify-secondary" type="button" disabled aria-describedby="origin-spotify-status">Écouter RACINE sur Spotify</button><span id="origin-spotify-status" class="spotify-secondary-status">Bientôt disponible</span>';
 const schema = {'@context':'https://schema.org','@graph':[
   {'@type':'WebPage','@id':canonical+'#webpage',url:canonical,name:title,description,inLanguage:'fr',mainEntity:{'@id':canonical+'#recording'},about:{'@id':artistId}},
-  {'@type':'Person','@id':artistId,name:'VRTG',alternateName:'Vertige',url:'https://www.vrtgmusic.ca/',description:'VRTG (Vertige) est un artiste de rap alternatif francophone, nourri par le métal et les textures industrielles.',...(racine.verifiedArtistProfiles.length ? {sameAs:racine.verifiedArtistProfiles} : {})},
+  {'@type':'Person','@id':artistId,name:'VRTG',alternateName:'Vertige',url:'https://www.vrtgmusic.ca/',description:'VRTG (Vertige) est un artiste de rap alternatif francophone, nourri par la colère et la rage.',...(racine.verifiedArtistProfiles.length ? {sameAs:racine.verifiedArtistProfiles} : {})},
   {'@type':'MusicRecording','@id':canonical+'#recording',name:'RACINE',url:canonical,image:canonical+'/pochette-960.webp',byArtist:{'@id':artistId},recordingOf:{'@id':canonical+'#composition'},inLanguage:'fr',genre:'Rap alternatif francophone',...(available.length?{sameAs:available.map(([id])=>racine.streamingLinks[id])}:{}),...(racine.releaseDate?{datePublished:racine.releaseDate}:{}),...(racine.duration?{duration:racine.duration}:{}),...(racine.isrc?{isrcCode:racine.isrc}:{})},
   {'@type':'MusicComposition','@id':canonical+'#composition',name:'RACINE',inLanguage:'fr',lyricist:{'@id':artistId},lyrics:{'@type':'CreativeWork',inLanguage:'fr',text:lyrics}}
 ]};
@@ -61,7 +64,7 @@ const html = `<!doctype html>
   <link rel="icon" href="/favicon.svg">
   <link rel="preload" href="/racine/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/racine/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/racine/page.css?v=3">
+  <link rel="stylesheet" href="/racine/page.css?v=4">
   <script type="module" src="/racine/page.mjs?v=5"></script>
   <script type="application/ld+json">${JSON.stringify(schema).replaceAll('<','\\u003c')}</script>
 </head>
@@ -107,10 +110,11 @@ ${endCTA}
         <div class="origin-layout container">
           <figure class="official-cover"><img src="/racine/pochette-960.webp" srcset="/racine/pochette-480.webp 480w, /racine/pochette-960.webp 960w" sizes="(min-width:768px) 40vw, 90vw" width="960" height="960" loading="lazy" alt="Pochette officielle de RACINE : écorces, feuilles et chardons assemblés en sculpture dans l’angle d’une pièce blanche."><figcaption>RACINE — VRTG <span>POCHETTE OFFICIELLE</span></figcaption></figure>
           <div class="origin-copy"><p class="eyebrow">01 — L’ORIGINE</p><h2 id="origin-title">La colère.<br>Jusqu’aux racines.</h2>
-            <p class="lead">RACINE est un morceau de rap alternatif francophone de VRTG consacré à la colère et au deuil.</p>
-            <p>Présenté comme le deuxième volet du deuil dans l’univers de VRTG, le morceau donne une matière à la perte : écorces, cendres, pierre gelée et rouille. Le texte fouille les origines et la mémoire à travers les images de l’arbre, de ses branches et de ses racines.</p>
-            <p>La colère traverse les corps et les mots, avant une ouverture vers les fils et les montagnes au loin. La dernière partie reprend la chimère de CORRIDA et lui répond : « Corrida dans l’coeur, non terminée. »</p>
-            <p>VRTG, aussi appelé Vertige, développe un rap alternatif francophone nourri par le métal et les textures industrielles. RACINE prolonge cet univers par une écriture ancrée dans la perte, la filiation et ce qui persiste.</p>
+            <p class="lead">As-tu envie d'entendre à quoi ressemble la deuxième étape du deuil, celle de la colère ?</p>
+            <p>En vieillissant, tu vas perdre des gens que tu aimes. Des amis, des proches, tes parents. Et ces pertes te font réaliser à quel point tu as besoin de t'enraciner dans ce qui reste : ta famille, tes amis, ceux que tu aimes. Sans eux, tu n'es qu'un esprit qui ne s'incarne pas sur Terre.</p>
+            <p>RACINE, c'est ça. C'est une tempête, un deuil et l'insoutenable nécessité de retrouver, au plus profond de tes souvenirs, les racines qui ont fait de toi ce que tu es aujourd'hui.</p>
+            <p>Si toi aussi, tu as déjà ressenti cette colère de ne rien pouvoir changer, cette rage face à l'absence de quelqu'un que tu aimes, alors on a probablement quelque chose en commun. C'est aussi pour toi que j'ai écrit ce morceau.</p>
+            ${originCTA}
           </div>
         </div>
       </section>
