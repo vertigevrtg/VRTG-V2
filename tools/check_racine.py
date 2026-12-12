@@ -48,14 +48,14 @@ assert 'noindex' not in d.meta['robots']
 assert 'GTM-P9FQ5WV2' not in html and 'gtag/js' not in html and 'fbevents.js' not in html
 main_platforms=[a['data-platform'] for a in d.platform_links if a.get('data-placement')=='main']
 assert len(main_platforms)==len(set(main_platforms))
-assert set(main_platforms)<={'spotify','apple_music','deezer','youtube_music'}
+assert main_platforms==['spotify','apple_music','deezer','amazon_music']
 assert 'class="official-cover"' not in html
 assert html.index('id="excerpt-player"')<html.index('<section class="origin"')
 assert len(main_platforms)+html.count('data-service=')==4
 assert html.index('class="spotify-primary')<html.index('id="excerpt-player"')
 for link in d.platform_links:
  assert urlparse(link['href']).scheme=='https'
- assert urlparse(link['href']).hostname in ['open.spotify.com','music.apple.com','www.deezer.com','music.youtube.com']
+ assert urlparse(link['href']).hostname in ['open.spotify.com','geo.music.apple.com','www.deezer.com','music.amazon.com']
  assert link['target']=='_blank' and 'noopener' in link['rel']
 assert d.audio[0]['preload']=='none' and 'autoplay' not in d.audio[0]
 assert '<details class="lyrics"' in html
@@ -67,13 +67,17 @@ assert len({item['@id'] for item in graph})==4
 recording=next(n for n in graph if n['@type']=='MusicRecording');composition=nodes[recording['recordingOf']['@id']]
 assert nodes[recording['byArtist']['@id']]['@type']=='Person'
 assert composition['@type']=='MusicComposition' and composition['lyrics']['text'].count('\n')==55
-for field in ['datePublished','isrcCode','duration','sameAs','inAlbum']:assert field not in recording,field
+for field in ['datePublished','isrcCode','duration','inAlbum']:assert field not in recording,field
+assert recording['sameAs']==[a['href'] for a in d.platform_links if a['data-placement']=='main']
+spotify_links=[a for a in d.platform_links if a['data-platform']=='spotify']
+assert {a['data-placement'] for a in spotify_links}=={'main','preview_end','origin','lyrics_after_foudre','lyrics_after_reliques'}
+assert len({a['href'] for a in spotify_links})==1
 for item in graph:
  for key in ['byArtist','recordingOf','mainEntity','about','lyricist']:
   if key in item:assert item[key]['@id'] in nodes,(item,key)
 assert html.count('type="application/ld+json"')==1
-assert '/corrida' in html
-passed('RACINE indexable HTML, exact official lyrics, prerelease states and connected JSON-LD graph')
+assert '/racine/logos/amazonmusic.svg' in html
+passed('RACINE indexable HTML, exact official lyrics, release links and connected JSON-LD graph')
 urls={el.text for el in ET.parse(public/'sitemap.xml').iter('{http://www.sitemaps.org/schemas/sitemap/0.9}loc')}
 assert {d.canonical for d in docs.values()}==urls
 assert 'Disallow: /racine' not in (public/'robots.txt').read_text()

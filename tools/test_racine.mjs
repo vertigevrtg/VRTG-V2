@@ -2,7 +2,8 @@ import {readFile,writeFile} from 'node:fs/promises';
 import vm from 'node:vm';
 import assert from 'node:assert/strict';
 const read=path=>readFile(new URL('../'+path,import.meta.url),'utf8');
-const source=(await read('corrida/streaming-links.mjs')).replaceAll('export ','')+'\n'+
+import {racine} from '../racine/config.mjs';
+const source=
  (await read('shared/release-measurement.mjs')).replaceAll('export ','')+'\n'+
  (await read('racine/config.mjs')).replaceAll('export ','')+'\n'+
  (await read('racine/page.mjs')).replace(/^import .*\n/gm,'');
@@ -17,7 +18,7 @@ function setup(saved=null,production=true,cookiesBlocked=false,options={}){
  }
  const get=s=>{if(!elements.has(s))elements.set(s,new Element());return elements.get(s)};
  const audio=get('#audio');Object.assign(audio,{currentTime:0,duration:40,paused:true,ended:false,seeking:false,playbackRate:1,load(){},play(){this.paused=false;this.ended=false;this.emit('playing');return Promise.resolve()},pause(){this.paused=true;this.emit('pause')}});
- const links=[['spotify','https://open.spotify.com/track/AAAAAAAAAAAAAAAAAAAAAA'],['apple_music','https://music.apple.com/ca/album/test/123?i=456'],['deezer','https://www.deezer.com/track/123'],['youtube_music','https://music.youtube.com/watch?v=AAAAAAAAAAA']].map(([platform,href])=>Object.assign(new Element(),{dataset:{platform,placement:'main'},href}));
+ const links=Object.entries(racine.streamingLinks).map(([platform,href])=>Object.assign(new Element(),{dataset:{platform,placement:'main'},href}));
  const window={dispatchEvent:e=>events.push(e.detail),addEventListener:(n,f)=>listeners[n]=f};
  const sections=['title','origin-title','lyrics-title','discover-title','credits-title'].map(id=>({getAttribute:()=>id}));
  const endLink=options.endSpotify?Object.assign(get('#end-spotify'),{hidden:true,dataset:{platform:'spotify',placement:'preview_end'},href:options.endSpotify}):null;
@@ -49,6 +50,11 @@ check('Seeking, pause and stalls do not count as listening',()=>{const s=setup()
 check('Progress 25/50/75/100 and completion emitted once for genuine playback',()=>{const s=setup();s.get('#play').emit('click');for(let n=0;n<4;n++)s.tick(10);s.end();s.end();assert.deepEqual(s.events.filter(e=>e.event==='audio_progress').map(e=>e.audio_progress),[25,50,75,100]);assert.equal(s.events.filter(e=>e.event==='audio_complete').length,1);assert.equal(s.events.filter(e=>e.event==='audio_play').length,1)});
 check('Playback speed counts wall-clock listening',()=>{const s=setup();s.audio.playbackRate=2;s.get('#play').emit('click');s.tick(5);assert.equal(s.events.length,1);s.tick(5);assert.equal(s.events[1].audio_progress,25)});
 check('Verified outgoing click: CORRIDA name, UTM, immediate delivery, deduplication',()=>{const s=setup();s.get('#accept').emit('click');s.links[0].emit('click');s.links[0].emit('click');assert.equal(s.events.length,1);assert.equal(s.events[0].event,'streaming_click');assert.equal(s.events[0].track_name,'racine');assert.equal(s.events[0].utm_source,'meta');assert.equal(s.events[0].utm_campaign,'test');assert.equal(s.events[0].platform,'spotify');assert.equal(s.ga().at(-1)[2].transport_type,'beacon');assert.equal(s.ga().at(-1)[2].send_to,'G-YKZ3LHVF9N');assert.equal(s.meta().length,1);assert.equal(s.meta()[0][1],'1316138754003544');s.wait(2);s.links[1].emit('auxclick',{button:2});assert.equal(s.events.length,1);s.links[1].emit('auxclick',{button:1});assert.equal(s.events.length,2)});
+check('All four RACINE album links report the correct platform and URL',()=>{
+ const s=setup();
+ for(const link of s.links)link.emit('click');
+ assert.deepEqual(s.events.map(e=>[e.platform,e.link_url]),Object.entries(racine.streamingLinks));
+});
 check('Unknown or unsafe destinations are not conversion events',()=>{const s=setup();for(const url of ['http://open.spotify.com/track/AAAAAAAAAAAAAAAAAAAAAA','https://evil.example/track/AAAAAAAAAAAAAAAAAAAAAA']){s.links[0].href=url;s.links[0].emit('click')}assert.equal(s.events.length,0)});
 check('Preview domains never send live provider requests',()=>{const s=setup(null,false);s.get('#accept').emit('click');s.links[0].emit('click');assert.equal(s.scripts.length,0);assert.equal(s.ga().length,0);assert.equal(s.meta().length,0)});
 check('Lyrics and share names; no lyric event on closing',()=>{const s=setup();s.get('#lyrics').open=true;s.get('#lyrics').emit('toggle');s.get('#lyrics').open=false;s.get('#lyrics').emit('toggle');s.get('#share').emit('click');assert.deepEqual(s.events.map(e=>e.event),['lyrics_expand','share_click'])});
@@ -63,7 +69,7 @@ for(const [label,navigator,expected] of [['clipboard',{clipboard:{writeText:asyn
  const s=setup(null,true,false,{navigator});await s.get('#share').emit('click');assert.equal(s.events.some(e=>e.event==='share_success'),expected);checks.push('Share success only after '+label);console.log('PASS',checks.at(-1));
 }
 check('End Spotify CTA appears only at completion with a valid link, tracks placement, hides on replay',()=>{
- const s=setup(null,true,false,{endSpotify:'https://open.spotify.com/track/AAAAAAAAAAAAAAAAAAAAAA'});
+ const s=setup(null,true,false,{endSpotify:racine.streamingLinks.spotify});
  const cta=s.get('#end-spotify');assert.equal(cta.hidden,true);
  s.get('#play').emit('click');s.tick(10);assert.equal(cta.hidden,true);
  s.end();assert.equal(cta.hidden,false);cta.emit('click');

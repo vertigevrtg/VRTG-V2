@@ -1,5 +1,4 @@
-import {racine} from './config.mjs';
-import {streamingDestination} from '../corrida/streaming-links.mjs';
+import {racine, streamingDestination} from './config.mjs?v=6';
 import {createReleaseMeasurement} from '../shared/release-measurement.mjs?v=4';
 const $=selector=>document.querySelector(selector);
 const audio=$('#audio'),play=$('#play'),progress=$('#progress');

@@ -15,7 +15,7 @@ if (corrida.excerptFile) {
   if (!/^[\w-]+\.mp3$/i.test(corrida.excerptFile)) throw Error('Nom de fichier MP3 CORRIDA invalide');
   corridaFiles.push(corrida.excerptFile);
 }
-const racineFiles = ['logos/spotify-official.png', 'logos/spotify.svg', 'logos/deezer.svg', 'logos/youtubemusic.svg', 'logos/applemusic.svg', 'index.html', 'page.css', 'page.mjs', 'config.mjs', 'pochette-480.webp', 'pochette-960.webp'];
+const racineFiles = ['logos/spotify-official.png', 'logos/amazonmusic.svg', 'logos/spotify.svg', 'logos/deezer.svg', 'logos/youtubemusic.svg', 'logos/applemusic.svg', 'index.html', 'page.css', 'page.mjs', 'config.mjs', 'pochette-480.webp', 'pochette-960.webp'];
 racineFiles.push('content.mjs', 'preview-40s.mp3', 'hero-mobile.webp', 'hero-desktop.webp', 'og-racine.jpg',
   'fonts/archivo.woff2', 'fonts/inter.woff2', 'fonts/inter-medium.woff2', 'fonts/cormorant.woff2',
   'fonts/archivo-black-LICENSE.txt', 'fonts/inter-LICENSE.txt', 'fonts/cormorant-garamond-LICENSE.txt');

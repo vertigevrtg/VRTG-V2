@@ -1,11 +1,10 @@
 // Generate indexable HTML; no client rendering is required for content or links.
 import {writeFile} from 'node:fs/promises';
-import {racine} from '../racine/config.mjs';
+import {racine, streamingDestination} from '../racine/config.mjs';
 import {lyrics, excerpt} from '../racine/content.mjs';
-import {streamingDestination} from '../corrida/streaming-links.mjs';
 export const platforms = [
   ['spotify','Spotify','spotify.svg'],['apple_music','Apple Music','applemusic.svg'],
-  ['deezer','Deezer','deezer.svg'],['youtube_music','YouTube Music','youtubemusic.svg']
+  ['deezer','Deezer','deezer.svg'],['amazon_music','Amazon Music','amazonmusic.svg']
 ];
 const escape = text => String(text).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const canonical = 'https://vrtgmusic.ca/racine';
@@ -21,7 +20,7 @@ for (const [id] of available) {
 const platformHTML = platforms.map(([id,name,logo]) => {
   const primary = id === 'spotify';
   const label = primary && racine.streamingLinks[id] ? 'Écouter RACINE sur Spotify' : name;
-  const inner = `<img src="${primary?'/racine/logos/spotify-official.png':'/corrida/logos/'+logo}" width="${primary?28:20}" height="${primary?28:20}" alt=""><span>${label}</span>`;
+  const inner = `<img src="${primary?'/racine/logos/spotify-official.png':'/racine/logos/'+logo}" width="${primary?28:20}" height="${primary?28:20}" alt=""><span>${label}</span>`;
   if (!racine.streamingLinks[id]) {
     const status = primary ? 'Disponible le 12 décembre' : 'Bientôt';
     return `<button type="button" class="${primary?'spotify-primary':'platform-secondary'} platform-unavailable" data-service="${id}" disabled>${inner}<span class="platform-status">${status}</span></button>`;
@@ -82,7 +81,7 @@ const html = `<!doctype html>
   <link rel="preload" href="/racine/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/racine/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/racine/page.css?v=7">
-  <script type="module" src="/racine/page.mjs?v=5"></script>
+  <script type="module" src="/racine/page.mjs?v=6"></script>
   <script type="application/ld+json">${JSON.stringify(schema).replaceAll('<','\\u003c')}</script>
 </head>
 <body>
